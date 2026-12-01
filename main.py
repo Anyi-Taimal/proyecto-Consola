@@ -22,3 +22,6 @@ if accion == "registro":
     
 elif accion == "login":
     hazel.login()
+    
+elif accion == "salir":
+    print("¡Hasta pronto!")

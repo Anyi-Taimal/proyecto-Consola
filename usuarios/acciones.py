@@ -181,7 +181,7 @@ class Acciones:
             resultado = usuario.identificar()
 
             if resultado is not None:
-                print("\nUsuario identificado correctamente")
+                print("\nHas ingresado correctamente a ARC")
                 print(resultado)
             else:
                 print("Correo o contraseña incorrectos")
