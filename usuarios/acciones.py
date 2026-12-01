@@ -165,7 +165,8 @@ class Acciones:
         else:
             print("\nNo te has registrado correctamente!!")
         
-        
+    # Aqui inicia el login
+    
     def login(self):
         print("\nVale!! Identificate en el sistema...")
         
@@ -174,12 +175,16 @@ class Acciones:
             email = input("digita tu gmail: ")
             password = input("digita tu contraseña: ")
         
-            usuario = modelo.Usuario('', '', email, password)
+            usuario = modelo.Usuario(email=email, password=password)
             login = usuario.identificar()
             
-            if email == login[3]:
-                print(f"\nBienvenid@ {login[1]}, ha ingresaso correctamente en el sistema el {login[5]}")
-                self.proximasAcciones(login)
+            resultado = usuario.identificar()
+
+            if resultado is not None:
+                print("\nUsuario identificado correctamente")
+                print(resultado)
+            else:
+                print("Correo o contraseña incorrectos")
                 
                 
         except Exception as e:

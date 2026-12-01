@@ -8,7 +8,8 @@ database = connect[0]
 cursor = connect[1]
 
 class Usuario:
-    def __init__(self, nombre, apellidos, tipo_Documento, numero_documento, email, password, regionales, roles, centros, areas):
+    def __init__(self, nombre='', apellidos='', tipo_Documento='', numero_documento='', email='', password='', regionales=None, roles=None, centros=None, areas=None):
+        
         self.nombre = nombre
         self.apellidos = apellidos
         self.tipo_documento = tipo_Documento
@@ -64,11 +65,16 @@ class Usuario:
 
     def identificar(self):
 
+        connect = conexion.conectar()
+
+        if connect is None:
+            return None
+        database, cursor = connect
         sql = """SELECT * FROM usuarios
                 WHERE correoSena = %s
                 AND claveUsuario = EncriptarDato(%s, %s)"""
 
-        usuario = (self.email, self.password, clave)
+        usuario = (self.email, self.password, conexion.clave)
 
         cursor.execute(sql, usuario)
         result = cursor.fetchone()
