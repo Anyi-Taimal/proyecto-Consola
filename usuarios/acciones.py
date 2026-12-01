@@ -1,16 +1,24 @@
 import usuarios.usuarios as modelo
 import usuarios.conexion as conexion
+from rich.console import Console
+from rich.panel import Panel
+
+console = Console()
+
 
 class Acciones:
     
     def registro(self):
-        print("\nBienvenido al registro para autoevaluación")
+        console.print("\n[cyan]================================[/cyan]")
+        console.print("[bold]     SISTEMA DE AUTOEVALUACIÓN[/bold]")
+        console.print("[cyan]================================[/cyan]")
+        console.print("\n       REGISTRO DE USUARIO\n")
         
         connect = conexion.conectar()
         cursor = connect[1]
         
-        nombre = input("¿Ingresa tus nombres?: ")
-        apellidos = input("¿Ingresa tus apellidos tus apellidos?: ")
+        nombre = input("Ingresa tus nombres: ")
+        apellidos = input("Ingresa tus apellidos tus apellidos: ")
         
         print("\nSelecciona tu tipo de documento")
         print(" 1. Cedula de ciudadania")
@@ -42,21 +50,22 @@ class Acciones:
 
         print("\nSelecciona tu regional:")
 
-        for regional in regionales:
-            print(f"{regional[0]}. {regional[1]}")
-                    
-        id_regional = input("Ingresa el número de tu regional: ")
-        regional_seleccionada = None
+        for indice, regional in enumerate(regionales, start=1):
+            print(f"{indice}. {regional[1]}")
 
-        for regional in regionales:
-            if str(regional[0]) == id_regional:
-                regional_seleccionada = regional[0]
-                break
+        opcion_regional = input("Selecciona una opción: ")
 
-        if regional_seleccionada is None:
-            print("Opción de regional no válida")
+        if opcion_regional.isdigit():
+            indice = int(opcion_regional) - 1
+
+            if 0 <= indice < len(regionales):
+                regional_seleccionada = regionales[indice][0]
+            else:
+                print("Opción de regional no válida")
+                return
+        else:
+            print("Debes ingresar un número")
             return
-
         
         # Seleccionar centro según la regional de la base de datos
         
@@ -65,26 +74,27 @@ class Acciones:
             FROM centros
             WHERE idRegional_FK = %s
             ORDER BY nombre
-        """, (id_regional,))
+        """, (regional_seleccionada,))
 
         centros = cursor.fetchall()
 
         print("\nCentros disponibles:")
 
-        for centro in centros:
-            print(f"{centro[0]}. {centro[1]}")
-            
-        opcion_centro = input("Ingresa el número del centro que deseas: ")
+        for indice, centro in enumerate(centros, start=1):
+            print(f"{indice}. {centro[1]}")
 
-        centro_seleccionado = None
+        opcion_centro = input("Selecciona una opción: ")
 
-        for centro in centros:
-            if str(centro[0]) == opcion_centro:
-                centro_seleccionado = centro[0]
-                break
+        if opcion_centro.isdigit():
+            indice = int(opcion_centro) - 1
 
-        if centro_seleccionado is None:
-            print("Opción de centro no válida")
+            if 0 <= indice < len(centros):
+                centro_seleccionado = centros[indice][0]
+            else:
+                print("Opción de centro no válida")
+                return
+        else:
+            print("Debes ingresar un número")
             return
         
         #Selecciona una area al centro relacionado
@@ -101,46 +111,50 @@ class Acciones:
 
         print("\nÁreas disponibles:")
 
-        for area in areas:
-            print(f"{area[0]}. {area[1]}")
-            
-        opcion_area = input("Ingresa el número del área que deseas: ")
+        for indice, area in enumerate(areas, start=1):
+            print(f"{indice}. {area[1]}")
 
-        area_seleccionada = None
+        opcion_area = input("Selecciona una opción: ")
 
-        for area in areas:
-            if str(area[0]) == opcion_area:
-                area_seleccionada = area[0]
-                break
+        if opcion_area.isdigit():
+            indice = int(opcion_area) - 1
 
-        if area_seleccionada is None:
-            print("Opción de área no válida")
+            if 0 <= indice < len(areas):
+                area_seleccionada = areas[indice][0]
+            else:
+                print("Opción de área no válida")
+                return
+        else:
+            print("Debes ingresar un número")
             return
-        
+                
         #Selecciona un rol de la base de datos
+        cursor.execute("""
+            SELECT idRoles, nombreRol
+            FROM roles
+            ORDER BY nombreRol
+        """)
 
-        cursor.execute("SELECT idRoles, nombreRol FROM roles ORDER BY nombreRol")
         roles = cursor.fetchall()
 
         print("\nSelecciona tu rol:")
 
-        for rol in roles:
-            print(f"{rol[0]}. {rol[1]}")
-        
-        opcion_rol = input("Ingresa el número del rol que deseas: ")
+        for indice, rol in enumerate(roles, start=1):
+            print(f"{indice}. {rol[1]}")
 
-        rol_seleccionado = None
+        opcion_rol = input("Selecciona una opción: ")
 
-        for rol in roles:
-            if str(rol[0]) == opcion_rol:
-                rol_seleccionado = rol[0]
-                break
+        if opcion_rol.isdigit():
+            indice = int(opcion_rol) - 1
 
-        if rol_seleccionado is None:
-            print("Opción de rol no válida")
+            if 0 <= indice < len(roles):
+                rol_seleccionado = roles[indice][0]
+            else:
+                print("Opción de rol no válida")
+                return
+        else:
+            print("Debes ingresar un número")
             return
-        
-        
         
         
         usuario = modelo.Usuario(nombre, apellidos, tipo_documento, numero_documento, email, password, regional_seleccionada, rol_seleccionado, centro_seleccionado, area_seleccionada)
