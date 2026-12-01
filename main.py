@@ -11,6 +11,7 @@ print("""
 Acciones disponibles:
     - registro      
     - login
+    - Salir
 """)
 
 hazel = acciones.Acciones()

@@ -1,5 +1,6 @@
 import usuarios.usuarios as modelo
 import usuarios.conexion as conexion
+import menu.menu as menu
 from rich.console import Console
 from rich.panel import Panel
 
@@ -168,6 +169,10 @@ class Acciones:
     # Aqui inicia el login
     
     def login(self):
+        console.print("\n[cyan]================================[/cyan]")
+        console.print("[bold]     Bienvenido a ARC [/bold]")
+        console.print("[cyan]================================[/cyan]")
+        console.print("\n       Inicio de sesión\n")
         print("\nVale!! Identificate en el sistema...")
         
         try: 
@@ -191,4 +196,30 @@ class Acciones:
             
             #print(type(e))    
             #print(type(e).__name__)
-            print(f"login incorrecto !! intentalo mas tarde")        
+            print(f"login incorrecto !! intentalo mas tarde") 
+            
+    def proximasAcciones(self, usuario):
+        print("""
+        Opciones disponibles:
+        - Programas (crear)
+        - Seguimiento de autoevaluación (mostrar)
+        - Autoevaluaciones pendientes (eliminar)
+        - Salir (salir)
+        """
+        )
+        
+        accion = input("¿que quieres hacer?: ")
+        hazEl = menu.acciones.Acciones()
+        
+        if accion == "crear":
+            hazEl.crear(usuario)
+            self.proximasAcciones(usuario)
+        elif accion == "mostrar":
+            hazEl.mostrar(usuario)
+            self.proximasAcciones(usuario)
+        elif accion == "eliminar":
+            hazEl.borrar(usuario)
+            self.proximasAcciones(usuario)
+        elif accion == "salir":
+            print(f"Ok {usuario[1]}, hasta pronto!!...")
+            exit()       
