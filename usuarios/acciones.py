@@ -1,6 +1,6 @@
 import usuarios.usuarios as modelo
 import usuarios.conexion as conexion
-import menu.menu as menu
+import menus.menu as menu
 from rich.console import Console
 from rich.panel import Panel
 
@@ -187,7 +187,7 @@ class Acciones:
 
             if resultado is not None:
                 print("\nHas ingresado correctamente a ARC")
-                print(resultado)
+                self.proximasAcciones(login)
             else:
                 print("Correo o contraseña incorrectos")
                 
@@ -201,25 +201,25 @@ class Acciones:
     def proximasAcciones(self, usuario):
         print("""
         Opciones disponibles:
-        - Programas (crear)
-        - Seguimiento de autoevaluación (mostrar)
-        - Autoevaluaciones pendientes (eliminar)
-        - Salir (salir)
+        - Programas (1)
+        - Seguimiento de autoevaluación (2)
+        - Autoevaluaciones pendientes (3)
+        - Salir (4)
         """
         )
         
         accion = input("¿que quieres hacer?: ")
         hazEl = menu.acciones.Acciones()
         
-        if accion == "crear":
-            hazEl.crear(usuario)
+        if accion == "1":
+            hazEl.Programas(usuario)
             self.proximasAcciones(usuario)
-        elif accion == "mostrar":
-            hazEl.mostrar(usuario)
+        elif accion == "2":
+            hazEl.segimiento(usuario)
             self.proximasAcciones(usuario)
-        elif accion == "eliminar":
-            hazEl.borrar(usuario)
+        elif accion == "3":
+            hazEl.autoevaluaciones_pendientes(usuario)
             self.proximasAcciones(usuario)
-        elif accion == "salir":
+        elif accion == "4":
             print(f"Ok {usuario[1]}, hasta pronto!!...")
             exit()       
