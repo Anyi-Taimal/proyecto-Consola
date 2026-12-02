@@ -44,8 +44,9 @@ class Acciones:
         cursor.execute("""
             SELECT idRegional, nombreRegional
             FROM regionales
+            WHERE nombreRegional = %s
             ORDER BY nombreRegional
-        """)
+            """, ("Cauca",))
 
         regionales = cursor.fetchall()
 
@@ -101,12 +102,14 @@ class Acciones:
         #Selecciona una area al centro relacionado
 
         cursor.execute("""
-            SELECT idarea, nombrearea
+            SELECT MIN(idarea) AS idarea, nombrearea
             FROM area
             WHERE idCentro_FK = %s
             AND activo = 'Si'
+            AND nombrearea IN (%s, %s)
+            GROUP BY nombrearea
             ORDER BY nombrearea
-        """, (centro_seleccionado,))
+        """, (centro_seleccionado, "Aseguramiento de calidad", "Tecnologías de la Información y Comunicación (TIC)"))
 
         areas = cursor.fetchall()
 
@@ -133,8 +136,9 @@ class Acciones:
         cursor.execute("""
             SELECT idRoles, nombreRol
             FROM roles
+            WHERE nombreRol IN (%s, %s, %s)
             ORDER BY nombreRol
-        """)
+        """, ("Aprendiz", "Instructor", "Aseguramiento de calidad"))
 
         roles = cursor.fetchall()
 
@@ -201,10 +205,7 @@ class Acciones:
     def proximasAcciones(self, usuario):
         print("""
         Opciones disponibles:
-        - Programas (1)
-        - Seguimiento de autoevaluación (2)
-        - Autoevaluaciones pendientes (3)
-        - Salir (4)
+        - Registro calificado (1)
         """
         )
         
@@ -212,14 +213,8 @@ class Acciones:
         hazEl = menu.acciones.Acciones()
         
         if accion == "1":
-            hazEl.Programas(usuario)
+            hazEl.Registro_calificado(usuario)
             self.proximasAcciones(usuario)
-        elif accion == "2":
-            hazEl.segimiento(usuario)
-            self.proximasAcciones(usuario)
-        elif accion == "3":
-            hazEl.autoevaluaciones_pendientes(usuario)
-            self.proximasAcciones(usuario)
-        elif accion == "4":
+            
             print(f"Ok {usuario[1]}, hasta pronto!!...")
             exit()       
