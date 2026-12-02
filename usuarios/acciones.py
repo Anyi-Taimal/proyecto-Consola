@@ -136,9 +136,9 @@ class Acciones:
         cursor.execute("""
             SELECT idRoles, nombreRol
             FROM roles
-            WHERE nombreRol IN (%s, %s, %s)
+            WHERE nombreRol IN (%s, %s, %s, %s, %s, %s)
             ORDER BY nombreRol
-        """, ("Aprendiz", "Instructor", "Aseguramiento de calidad"))
+        """, ("Aprendiz", "Instructor", "Aseguramiento de calidad", "egresado", "líder etapa productiva", "subdirector"))
 
         roles = cursor.fetchall()
 
@@ -179,19 +179,18 @@ class Acciones:
         console.print("\n       Inicio de sesión\n")
         print("\nVale!! Identificate en el sistema...")
         
-        try: 
-            
+        try:
             email = input("digita tu gmail: ")
             password = input("digita tu contraseña: ")
-        
+
             usuario = modelo.Usuario(email=email, password=password)
             login = usuario.identificar()
-            
-            resultado = usuario.identificar()
 
-            if resultado is not None:
+            if login is not None:
                 print("\nHas ingresado correctamente a ARC")
-                self.proximasAcciones(login)
+
+                navegacion = menu.Menu()
+                navegacion.inicio(login)
             else:
                 print("Correo o contraseña incorrectos")
                 
