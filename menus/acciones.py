@@ -2,7 +2,6 @@
 import menus.modelo as modelo
 from datetime import datetime
 
-
 class Acciones:
 
     def mostrar(self, usuario):
@@ -24,24 +23,23 @@ class Acciones:
             print(f"Primera autoevaluación: {registro[3]}")
             print(f"Segunda actualización: {registro[4]}")
             print("------------------------------------")
-
-    def crearAutoevaluacion(self, usuario):
-
-        print("\n========== CREAR AUTOEVALUACIÓN ==========")
+            
+    def mostrarPendientes(self, usuario):
 
         registro = modelo.Menu()
-        tecnologos = registro.listarTecnologos()
+        pendientes = registro.listarAutoevaluacionesPendientes()
 
-        if not tecnologos:
-            print("No hay tecnólogos disponibles.")
+        print("\n========== AUTOEVALUACIONES PENDIENTES ==========")
+
+        if not pendientes:
+            print("\nNo hay autoevaluaciones pendientes.")
             return
 
-        print("\nSelecciona el tecnólogo:")
+        for indice, pendiente in enumerate(pendientes, start=1):
+            print(f"\n{indice}. Tecnólogo: {pendiente[2]}")
+            print(f"   Tipo: {pendiente[3]} autoevaluación")
 
-        for indice, tecnologo in enumerate(tecnologos, start=1):
-            print(f"{indice}. {tecnologo[1]}")
-
-        opcion = input("\nSelecciona una opción: ")
+        opcion = input("\nSelecciona una autoevaluación: ")
 
         if not opcion.isdigit():
             print("Debes ingresar un número.")
@@ -49,79 +47,150 @@ class Acciones:
 
         indice = int(opcion) - 1
 
-        if not 0 <= indice < len(tecnologos):
+        if not 0 <= indice < len(pendientes):
             print("Opción no válida.")
             return
 
-        oferta_seleccionada = tecnologos[indice][0]
+        seleccionada = pendientes[indice]
 
-        estado_primera = tecnologos[indice][2]
-        estado_segunda = tecnologos[indice][3]
+        print("\nAutoevaluación seleccionada:")
+        print(f"Tecnólogo: {seleccionada[2]}")
+        print(f"Tipo: {seleccionada[3]}")
+        self.crearAutoevaluacion(usuario, seleccionada)
 
-        print("\nSelecciona la autoevaluación:")
-        print(f"1. Primera ({estado_primera})")
-        print(f"2. Segunda ({estado_segunda})")
+    def crearAutoevaluacion(self, usuario, pendiente=None):
 
-        opcion = input("Selecciona una opción: ")
+        print("\n========== CREAR AUTOEVALUACIÓN ==========")
+        
+        
+        registro = modelo.Menu()
 
-        if opcion == "1":
-            numero_autoevaluacion = "Primera"
-            estado_oferta = estado_primera
+        if pendiente is not None:
 
-        elif opcion == "2":
-            numero_autoevaluacion = "Segunda"
-            estado_oferta = estado_segunda
+            id_autoevaluacion = pendiente[0]
+            oferta_seleccionada = pendiente[1]
+            numero_autoevaluacion = pendiente[3]
+
+            print("\n========== CONTINUAR AUTOEVALUACIÓN ==========")
+            print(f"Tecnólogo: {pendiente[2]}")
+            print(f"Tipo: {numero_autoevaluacion}")
 
         else:
-            print("Opción no válida.")
-            return
 
-        if estado_oferta == "Realizada":
-            print("\nEsta autoevaluación ya fue completada.")
-            return
+            print("\n========== CREAR AUTOEVALUACIÓN ==========")
 
-        autoevaluacion = registro.buscarAutoevaluacion(
-            oferta_seleccionada,
-            numero_autoevaluacion
-        )
+            tecnologos = registro.listarTecnologos()
 
-        if autoevaluacion is None:
+            if not tecnologos:
+                print("No hay tecnólogos disponibles.")
+                return
 
-            id_autoevaluacion = registro.registrarAutoevaluacion(
+            print("\nSelecciona el tecnólogo:")
+
+            for indice, tecnologo in enumerate(tecnologos, start=1):
+                print(f"{indice}. {tecnologo[1]}")
+
+            opcion = input("\nSelecciona una opción: ")
+
+            if not opcion.isdigit():
+                print("Debes ingresar un número.")
+                return
+
+            indice = int(opcion) - 1
+
+            if not 0 <= indice < len(tecnologos):
+                print("Opción no válida.")
+                return
+
+            oferta_seleccionada = tecnologos[indice][0]
+
+            estado_primera = tecnologos[indice][2]
+            estado_segunda = tecnologos[indice][3]
+
+            print("\nSelecciona la autoevaluación:")
+            print(f"1. Primera ({estado_primera})")
+            print(f"2. Segunda ({estado_segunda})")
+
+            opcion = input("Selecciona una opción: ")
+
+            if opcion == "1":
+                numero_autoevaluacion = "Primera"
+                estado_oferta = estado_primera
+
+            elif opcion == "2":
+                numero_autoevaluacion = "Segunda"
+                estado_oferta = estado_segunda
+
+            else:
+                print("Opción no válida.")
+                return
+
+            if estado_oferta == "Realizada":
+                print("\nEsta autoevaluación ya fue completada.")
+                return
+
+            autoevaluacion = registro.buscarAutoevaluacion(
                 oferta_seleccionada,
                 numero_autoevaluacion
             )
 
-            print("\nSe ha iniciado una nueva autoevaluación.")
+            if autoevaluacion is None:
 
-        elif autoevaluacion[1] == "Pendiente":
+                id_autoevaluacion = registro.registrarAutoevaluacion(
+                    oferta_seleccionada,
+                    numero_autoevaluacion
+                )
 
-            id_autoevaluacion = autoevaluacion[0]
+                print("\nSe ha iniciado una nueva autoevaluación.")
 
-            print("\nSe encontró una autoevaluación pendiente.")
-            print("Continuaremos con las asignaciones faltantes.")
+            elif autoevaluacion[1] == "Pendiente":
 
-        else:
-            print("\nEsta autoevaluación ya está terminada.")
-            return
+                id_autoevaluacion = autoevaluacion[0]
 
-        # Registrar fechas de la autoevaluación
+                print("\nSe encontró una autoevaluación pendiente.")
+                print("Continuaremos con las asignaciones faltantes.")
+
+            else:
+                print("\nEsta autoevaluación ya está terminada.")
+                return
+
+                # Recuperar o registrar fechas de la autoevaluación
         try:
-            fecha_inicio = input(
-                "\nIngresa la fecha de inicio (AAAA-MM-DD): "
-            )
+            if pendiente is not None:
 
-            fecha_inicio = datetime.strptime(
-                fecha_inicio, "%Y-%m-%d"
-            ).date()
+                fechas = registro.obtenerFechasAutoevaluacion(
+                    id_autoevaluacion
+                )
 
-            fecha_fin = input(
-                "Ingresa la fecha de finalización (AAAA-MM-DD): "
-            )
+            else:
+                fechas = None
 
-            fecha_fin = datetime.strptime(
-                fecha_fin, "%Y-%m-%d"
-            ).date()
+            if fechas:
+
+                fecha_inicio = fechas[0]
+                fecha_fin = fechas[1]
+
+                print("\nSe recuperaron las fechas originales.")
+                print(f"Fecha de inicio: {fecha_inicio}")
+                print(f"Fecha de finalización: {fecha_fin}")
+
+            else:
+
+                fecha_inicio = input(
+                    "\nIngresa la fecha de inicio (AAAA-MM-DD): "
+                )
+
+                fecha_inicio = datetime.strptime(
+                    fecha_inicio, "%Y-%m-%d"
+                ).date()
+
+                fecha_fin = input(
+                    "Ingresa la fecha de finalización (AAAA-MM-DD): "
+                )
+
+                fecha_fin = datetime.strptime(
+                    fecha_fin, "%Y-%m-%d"
+                ).date()
 
             if fecha_fin < fecha_inicio:
                 print("\nLa fecha final no puede ser anterior a la fecha inicial.")

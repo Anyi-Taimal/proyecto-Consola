@@ -47,6 +47,29 @@ class Menu:
 
         return resultado
     
+        # Listar autoevaluaciones pendientes
+    def listarAutoevaluacionesPendientes(self):
+
+        sql = """
+            SELECT
+                ar.idAutoevaluacion,
+                ar.idOferta_FK,
+                t.nombreTecnologo,
+                ar.numeroAutoevaluacion
+            FROM autoevaluaciones_regi AS ar
+            INNER JOIN oferta AS o
+                ON ar.idOferta_FK = o.idOferta
+            INNER JOIN tecnologos AS t
+                ON o.codigoTec_FK = t.codigo
+            WHERE ar.estado = 'Pendiente'
+            ORDER BY t.nombreTecnologo, ar.numeroAutoevaluacion
+        """
+
+        cursor.execute(sql)
+        resultado = cursor.fetchall()
+
+        return resultado
+    
         # Listar usuarios activos que tengan el rol de Instructor
     def listarExpositores(self):
 
@@ -118,6 +141,22 @@ class Menu:
                     FROM asignacionusu
                     WHERE idAutoevaluacion_FK = %s
                 ) AS totalAsignados
+        """
+
+        cursor.execute(sql, (id_autoevaluacion,))
+        resultado = cursor.fetchone()
+
+        return resultado
+    
+        # Recuperar las fechas de una autoevaluación
+    def obtenerFechasAutoevaluacion(self, id_autoevaluacion):
+
+        sql = """
+            SELECT fechaInicioEx, fechaFinEx
+            FROM asignacionusu
+            WHERE idAutoevaluacion_FK = %s
+            ORDER BY idAsignacionUSU
+            LIMIT 1
         """
 
         cursor.execute(sql, (id_autoevaluacion,))

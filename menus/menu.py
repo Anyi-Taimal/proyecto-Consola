@@ -74,7 +74,8 @@ class Menu:
             opcion = input("Selecciona una opción: ")
 
             if opcion == "1":
-                print("Aquí mostraremos las autoevaluaciones pendientes.")
+                pendientes = acciones.Acciones()
+                pendientes.mostrarPendientes(usuario)
 
             elif opcion == "2":
                 print("Aquí mostraremos las autoevaluaciones terminadas.")
