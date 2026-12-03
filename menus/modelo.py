@@ -26,6 +26,244 @@ class Menu:
         resultado = cursor.fetchall()
 
         return resultado
+        
+        # Listar tecnólogos y el estado de sus dos autoevaluaciones
+    def listarTecnologos(self):
+
+        sql = """
+            SELECT
+                o.idOferta,
+                t.nombreTecnologo,
+                COALESCE(o.autoevaluacion1, 'Sin realizar'),
+                COALESCE(o.autoevaluacion2, 'Sin realizar')
+            FROM oferta AS o
+            INNER JOIN tecnologos AS t
+                ON o.codigoTec_FK = t.codigo
+            ORDER BY t.nombreTecnologo
+        """
+
+        cursor.execute(sql)
+        resultado = cursor.fetchall()
+
+        return resultado
     
+        # Listar usuarios activos que tengan el rol de Instructor
+    def listarExpositores(self):
+
+        sql = """
+            SELECT
+                u.idUsuario,
+                u.nombreUsuario,
+                u.apellidoUsuario
+            FROM usuarios AS u
+            INNER JOIN roles AS r
+                ON u.idRoles_FK = r.idRoles
+            WHERE r.nombreRol = %s
+            AND u.activo = %s
+            ORDER BY u.nombreUsuario
+        """
+
+        cursor.execute(sql, ("Instructor", "Si"))
+        resultado = cursor.fetchall()
+
+        return resultado
     
-       
+        # Listar las condiciones disponibles
+    def listarCondiciones(self):
+
+        sql = """
+            SELECT
+                idCondicion,
+                nombreCondicion
+            FROM condiciones
+            ORDER BY nombreCondicion
+        """
+
+        cursor.execute(sql)
+        resultado = cursor.fetchall()
+
+        return resultado
+    
+            # Listar los ítems pendientes de una condición
+    def listarItems(self, id_condicion, id_autoevaluacion):
+
+        sql = """
+            SELECT
+                i.idItems,
+                i.`descripción`
+            FROM items AS i
+            WHERE i.idCondicion_FK = %s
+            AND NOT EXISTS (
+                SELECT 1
+                FROM asignacionusu AS a
+                WHERE a.idItemsAsignados_FK = i.idItems
+                AND a.idAutoevaluacion_FK = %s
+            )
+            ORDER BY i.idItems
+        """
+
+        cursor.execute(sql, (id_condicion, id_autoevaluacion))
+        resultado = cursor.fetchall()
+
+        return resultado    
+    
+        # Consultar el progreso de una autoevaluación
+    def progresoAutoevaluacion(self, id_autoevaluacion):
+
+        sql = """
+            SELECT
+                (SELECT COUNT(*) FROM items) AS totalItems,
+                (
+                    SELECT COUNT(*)
+                    FROM asignacionusu
+                    WHERE idAutoevaluacion_FK = %s
+                ) AS totalAsignados
+        """
+
+        cursor.execute(sql, (id_autoevaluacion,))
+        resultado = cursor.fetchone()
+
+        return resultado
+    
+        # Finalizar una autoevaluación
+    def finalizarAutoevaluacion(self, id_autoevaluacion, oferta, numero):
+
+        sql = """
+            UPDATE autoevaluaciones_regi
+            SET estado = 'terminada'
+            WHERE idAutoevaluacion = %s
+        """
+
+        cursor.execute(sql, (id_autoevaluacion,))
+
+        if numero == "Primera":
+            sql = """
+                UPDATE oferta
+                SET autoevaluacion1 = 'Realizada'
+                WHERE idOferta = %s
+            """
+
+        elif numero == "Segunda":
+            sql = """
+                UPDATE oferta
+                SET autoevaluacion2 = 'Realizada'
+                WHERE idOferta = %s
+            """
+
+        else:
+            raise ValueError("Número de autoevaluación no válido.")
+
+        cursor.execute(sql, (oferta,))
+        database.commit()
+
+        return True
+    
+        # Este codigo solo es temporal para seleccionar solo algunos roles de prueba
+    def listarRoles(self):
+
+        sql = """
+            SELECT
+                idRoles,
+                nombreRol
+            FROM roles
+            WHERE nombreRol IN (%s, %s, %s, %s, %s, %s)
+            ORDER BY nombreRol
+        """
+
+        cursor.execute(sql, (
+            "Aprendiz",
+            "Instructor",
+            "Aseguramiento de calidad",
+            "egresado",
+            "líder etapa productiva",
+            "subdirector"
+        ))
+
+        resultado = cursor.fetchall()
+
+        return resultado
+    
+        # Buscar una autoevaluación de una oferta
+    def buscarAutoevaluacion(self, oferta, numero):
+
+        sql = """
+            SELECT
+                idAutoevaluacion,
+                estado
+            FROM autoevaluaciones_regi
+            WHERE idOferta_FK = %s
+            AND numeroAutoevaluacion = %s
+        """
+
+        cursor.execute(sql, (oferta, numero))
+        resultado = cursor.fetchone()
+
+        return resultado
+    
+        # Consultar los ítems que ya fueron asignados
+    def listarItemsAsignados(self, id_autoevaluacion):
+
+        sql = """
+            SELECT idItemsAsignados_FK
+            FROM asignacionusu
+            WHERE idAutoevaluacion_FK = %s
+        """
+
+        cursor.execute(sql, (id_autoevaluacion,))
+        resultado = cursor.fetchall()
+
+        return resultado
+    
+        # Crear el registro de una autoevaluación
+    def registrarAutoevaluacion(self, oferta, numero):
+
+        sql = """
+            INSERT INTO autoevaluaciones_regi (
+                idOferta_FK,
+                numeroAutoevaluacion,
+                estado
+            )
+            VALUES (%s, %s, 'Pendiente')
+        """
+
+        cursor.execute(sql, (oferta, numero))
+        database.commit()
+
+        return cursor.lastrowid
+    
+            # Guardar una asignación dentro de una autoevaluación
+    def guardarAsignacion(self, id_autoevaluacion, oferta, expositor, fecha_inicio, fecha_fin, item, roles):
+
+        sql = """   
+            INSERT INTO asignacionusu (
+                idAutoevaluacion_FK,
+                idOferta_FK,
+                idExpositor_FK,
+                fechaInicioEx,
+                fechaFinEx,
+                idItemsAsignados_FK,
+                idRol1_FK,
+                idRol2_FK,
+                idRol3_FK,
+                idRol4_FK
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """
+
+        valores = (
+            id_autoevaluacion,
+            oferta,
+            expositor,
+            fecha_inicio,
+            fecha_fin,
+            item,
+            roles[0],
+            roles[1],
+            roles[2],
+            roles[3]
+        )
+
+        cursor.execute(sql, valores)
+        database.commit()
+
+        return cursor.lastrowid
