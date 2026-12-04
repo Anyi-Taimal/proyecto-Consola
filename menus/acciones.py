@@ -18,8 +18,8 @@ class Acciones:
         for registro in registros:
             print("\n------------------------------------")
             print(f"Nombre del tecnólogo: {registro[0]}")
-            print(f"Fecha de apertura: {registro[1]}")
-            print(f"Fecha de finalización: {registro[2]}")
+            print(f"Fecha de apertura RC: {registro[1]}")
+            print(f"Fecha de finalización RC: {registro[2]}")
             print(f"Primera autoevaluación: {registro[3]}")
             print(f"Segunda actualización: {registro[4]}")
             print("------------------------------------")
@@ -59,9 +59,6 @@ class Acciones:
         self.crearAutoevaluacion(usuario, seleccionada)
 
     def crearAutoevaluacion(self, usuario, pendiente=None):
-
-        print("\n========== CREAR AUTOEVALUACIÓN ==========")
-        
         
         registro = modelo.Menu()
 
@@ -84,11 +81,17 @@ class Acciones:
             if not tecnologos:
                 print("No hay tecnólogos disponibles.")
                 return
-
-            print("\nSelecciona el tecnólogo:")
+            print("\nSelecciona el tecnólogo:\n")
 
             for indice, tecnologo in enumerate(tecnologos, start=1):
+
                 print(f"{indice}. {tecnologo[1]}")
+                print(f"   ID Registro calificado: {tecnologo[4]}")
+                print(f"   Fecha de inicio: {tecnologo[5]}")
+                print(f"   Fecha de finalización: {tecnologo[6]}")
+                print(f"   Primera autoevaluación: {tecnologo[7]}")
+                print(f"   Segunda actualización: {tecnologo[8]}")
+                print("-" * 55)
 
             opcion = input("\nSelecciona una opción: ")
 
@@ -156,14 +159,9 @@ class Acciones:
 
                 # Recuperar o registrar fechas de la autoevaluación
         try:
-            if pendiente is not None:
-
-                fechas = registro.obtenerFechasAutoevaluacion(
+            fechas = registro.obtenerFechasAutoevaluacion(
                     id_autoevaluacion
                 )
-
-            else:
-                fechas = None
 
             if fechas:
 
@@ -177,7 +175,7 @@ class Acciones:
             else:
 
                 fecha_inicio = input(
-                    "\nIngresa la fecha de inicio (AAAA-MM-DD): "
+                    "\nIngresa la fecha de inicio para evaluar (AAAA-MM-DD): "
                 )
 
                 fecha_inicio = datetime.strptime(
@@ -185,7 +183,7 @@ class Acciones:
                 ).date()
 
                 fecha_fin = input(
-                    "Ingresa la fecha de finalización (AAAA-MM-DD): "
+                    "Ingresa la fecha de finalización para evaluar (AAAA-MM-DD): "
                 )
 
                 fecha_fin = datetime.strptime(
@@ -271,45 +269,6 @@ class Acciones:
                     print("Opción de ítem no válida.")
                     continue
 
-                # Seleccionar el expositor
-                expositores = registro.listarExpositores()
-
-                if not expositores:
-                    print("\nNo hay instructores activos disponibles.")
-                    return
-
-                print("\nSelecciona el expositor:")
-
-                for indice, expositor in enumerate(expositores, start=1):
-
-                    nombre = (
-                        expositor[1].decode("utf-8")
-                        if isinstance(expositor[1], bytes)
-                        else expositor[1]
-                    )
-
-                    apellido = (
-                        expositor[2].decode("utf-8")
-                        if isinstance(expositor[2], bytes)
-                        else expositor[2]
-                    )
-
-                    print(f"{indice}. {nombre} {apellido}")
-
-                opcion = input("\nSelecciona una opción: ")
-
-                if not opcion.isdigit():
-                    print("Debes ingresar un número.")
-                    continue
-
-                indice = int(opcion) - 1
-
-                if 0 <= indice < len(expositores):
-                    expositor_seleccionado = expositores[indice][0]
-                else:
-                    print("Opción de expositor no válida.")
-                    continue
-
                 # Seleccionar los cuatro roles evaluadores
                 roles = registro.listarRoles()
 
@@ -361,7 +320,6 @@ class Acciones:
                     asignacion = registro.guardarAsignacion(
                         id_autoevaluacion,
                         oferta_seleccionada,
-                        expositor_seleccionado,
                         fecha_inicio,
                         fecha_fin,
                         item_seleccionado,

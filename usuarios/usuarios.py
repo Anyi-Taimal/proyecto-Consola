@@ -19,7 +19,6 @@ class Usuario:
         self.regionales = regionales
         self.roles = roles
         self.centros = centros
-        self.areas = areas
 
     def registrar(self):
 
@@ -45,11 +44,10 @@ class Usuario:
             activo,
             idRegional_fk,
             idRoles_FK,
-            idCentro_FK,
-            idArea_FK
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"""
+            idCentro_FK
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"""
 
-        usuario = (fecha, self.nombre, self.apellidos, self.tipo_documento, self.numero_documento, self.email, cifrado, 'Si', self.regionales, self.roles, self.centros, self.areas)
+        usuario = (fecha, self.nombre, self.apellidos, self.tipo_documento, self.numero_documento, self.email, cifrado, 'Si', self.regionales, self.roles, self.centros)
 
         try:
             cursor.execute(sql, usuario)

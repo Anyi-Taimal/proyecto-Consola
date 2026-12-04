@@ -99,39 +99,6 @@ class Acciones:
             print("Debes ingresar un número")
             return
         
-        #Selecciona una area al centro relacionado
-
-        cursor.execute("""
-            SELECT MIN(idarea) AS idarea, nombrearea
-            FROM area
-            WHERE idCentro_FK = %s
-            AND activo = 'Si'
-            AND nombrearea IN (%s, %s)
-            GROUP BY nombrearea
-            ORDER BY nombrearea
-        """, (centro_seleccionado, "Aseguramiento de calidad", "Tecnologías de la Información y Comunicación (TIC)"))
-
-        areas = cursor.fetchall()
-
-        print("\nÁreas disponibles:")
-
-        for indice, area in enumerate(areas, start=1):
-            print(f"{indice}. {area[1]}")
-
-        opcion_area = input("Selecciona una opción: ")
-
-        if opcion_area.isdigit():
-            indice = int(opcion_area) - 1
-
-            if 0 <= indice < len(areas):
-                area_seleccionada = areas[indice][0]
-            else:
-                print("Opción de área no válida")
-                return
-        else:
-            print("Debes ingresar un número")
-            return
-                
         #Selecciona un rol de la base de datos
         cursor.execute("""
             SELECT idRoles, nombreRol
@@ -162,7 +129,7 @@ class Acciones:
             return
         
         
-        usuario = modelo.Usuario(nombre, apellidos, tipo_documento, numero_documento, email, password, regional_seleccionada, rol_seleccionado, centro_seleccionado, area_seleccionada)
+        usuario = modelo.Usuario(nombre, apellidos, tipo_documento, numero_documento, email, password, regional_seleccionada, rol_seleccionado, centro_seleccionado)
         registro = usuario.registrar()
         
         if registro[0] >= 1:
@@ -196,10 +163,7 @@ class Acciones:
                 
                 
         except Exception as e:
-            
-            #print(type(e))    
-            #print(type(e).__name__)
-            print(f"login incorrecto !! intentalo mas tarde") 
+            print("Error:", type(e).__name__, e) 
             
     def proximasAcciones(self, usuario):
         print("""

@@ -16,8 +16,8 @@ class Menu:
                 rc.fechaActAutU,
                 rc.fechaActuAutD
             FROM registro_calificado AS rc
-            INNER JOIN oferta AS o
-                ON rc.idOferta_FK = o.idOferta
+            INNER JOIN programas AS o
+                ON rc.id_RC = o.id_RC_FK
             INNER JOIN tecnologos AS t
                 ON o.codigoTec_FK = t.codigo
         """
@@ -32,14 +32,21 @@ class Menu:
 
         sql = """
             SELECT
-                o.idOferta,
-                t.nombreTecnologo,
-                COALESCE(o.autoevaluacion1, 'Sin realizar'),
-                COALESCE(o.autoevaluacion2, 'Sin realizar')
-            FROM oferta AS o
-            INNER JOIN tecnologos AS t
-                ON o.codigoTec_FK = t.codigo
-            ORDER BY t.nombreTecnologo
+            o.idOferta,
+            t.nombreTecnologo,
+            COALESCE(o.autoevaluacion1, 'Sin realizar'),
+            COALESCE(o.autoevaluacion2, 'Sin realizar'),
+            rc.id_RC,
+            rc.fechaInicioRC,
+            rc.fechaFinRC,
+            rc.fechaActAutU,
+            rc.fechaActuAutD
+        FROM programas AS o
+        INNER JOIN tecnologos AS t
+            ON o.codigoTec_FK = t.codigo
+        INNER JOIN registro_calificado AS rc
+            ON o.id_RC_FK = rc.id_RC
+        ORDER BY t.nombreTecnologo
         """
 
         cursor.execute(sql)
@@ -50,43 +57,19 @@ class Menu:
         # Listar autoevaluaciones pendientes
     def listarAutoevaluacionesPendientes(self):
 
-        sql = """
+        sql ="""
             SELECT
-                ar.idAutoevaluacion,
-                ar.idOferta_FK,
+                o.idOferta,
                 t.nombreTecnologo,
-                ar.numeroAutoevaluacion
-            FROM autoevaluaciones_regi AS ar
-            INNER JOIN oferta AS o
-                ON ar.idOferta_FK = o.idOferta
+                COALESCE(o.autoevaluacion1, 'Sin realizar'),
+                COALESCE(o.autoevaluacion2, 'Sin realizar')
+            FROM programas AS o
             INNER JOIN tecnologos AS t
                 ON o.codigoTec_FK = t.codigo
-            WHERE ar.estado = 'Pendiente'
-            ORDER BY t.nombreTecnologo, ar.numeroAutoevaluacion
+            ORDER BY t.nombreTecnologo
         """
 
         cursor.execute(sql)
-        resultado = cursor.fetchall()
-
-        return resultado
-    
-        # Listar usuarios activos que tengan el rol de Instructor
-    def listarExpositores(self):
-
-        sql = """
-            SELECT
-                u.idUsuario,
-                u.nombreUsuario,
-                u.apellidoUsuario
-            FROM usuarios AS u
-            INNER JOIN roles AS r
-                ON u.idRoles_FK = r.idRoles
-            WHERE r.nombreRol = %s
-            AND u.activo = %s
-            ORDER BY u.nombreUsuario
-        """
-
-        cursor.execute(sql, ("Instructor", "Si"))
         resultado = cursor.fetchall()
 
         return resultado
@@ -152,7 +135,7 @@ class Menu:
     def obtenerFechasAutoevaluacion(self, id_autoevaluacion):
 
         sql = """
-            SELECT fechaInicioEx, fechaFinEx
+            SELECT fechaInicioEV, fechaFinEV
             FROM asignacionusu
             WHERE idAutoevaluacion_FK = %s
             ORDER BY idAsignacionUSU
@@ -177,7 +160,7 @@ class Menu:
 
         if numero == "Primera":
             sql = """
-                UPDATE oferta
+                UPDATE programas
                 SET autoevaluacion1 = 'Realizada'
                 WHERE idOferta = %s
             """
@@ -271,28 +254,26 @@ class Menu:
         return cursor.lastrowid
     
             # Guardar una asignación dentro de una autoevaluación
-    def guardarAsignacion(self, id_autoevaluacion, oferta, expositor, fecha_inicio, fecha_fin, item, roles):
+    def guardarAsignacion(self, id_autoevaluacion, oferta, fecha_inicio, fecha_fin, item, roles):
 
         sql = """   
             INSERT INTO asignacionusu (
                 idAutoevaluacion_FK,
                 idOferta_FK,
-                idExpositor_FK,
-                fechaInicioEx,
-                fechaFinEx,
+                fechaInicioEV,
+                fechaFinEV,
                 idItemsAsignados_FK,
                 idRol1_FK,
                 idRol2_FK,
                 idRol3_FK,
                 idRol4_FK
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         """
 
         valores = (
             id_autoevaluacion,
-            oferta,
-            expositor,
+            oferta,          
             fecha_inicio,
             fecha_fin,
             item,

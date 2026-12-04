@@ -12,7 +12,8 @@ class Menu:
 
             1. Registro calificado
             2. Autoevaluaciones
-            3. Salir
+            3. Renovacion registro calificado
+            4. Salir
             """)
 
             opcion = input("Selecciona una opción: ")
@@ -22,8 +23,11 @@ class Menu:
 
             elif opcion == "2":
                 self.autoevaluaciones(usuario)
-
+            
             elif opcion == "3":
+                self.renovacionRegistroCalificado(usuario)
+
+            elif opcion == "4":
                 print("¡Hasta pronto!")
                 break
 
@@ -38,9 +42,10 @@ class Menu:
                 AUTOEVALUACIONES
             ==============================
 
-            1. Registro
+            1. En registro
             2. Completadas
-            3. Atrás
+            3. Crear autoevaluación
+            4. Atrás
             """)
 
             opcion = input("Selecciona una opción: ")
@@ -52,6 +57,9 @@ class Menu:
                 print("La opción de completadas la desarrollaremos después.")
 
             elif opcion == "3":
+                self.crearAutoevaluacion(usuario)
+
+            elif opcion == "4":
                 print("Regresando al menú principal...")
                 break
 
@@ -94,7 +102,7 @@ class Menu:
             REGISTRO CALIFICADO
             ==============================
 
-            1. Consultar registros
+            1. Ver registros
             2. Realizar autoevaluación
             3. Atrás
             """)
