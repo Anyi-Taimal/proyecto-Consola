@@ -74,6 +74,30 @@ class Menu:
 
         return resultado
     
+    # Listar autoevaluaciones terminadas
+    
+    def listarAutoevaluacionesTerminadas(self):
+
+        sql = """
+            SELECT
+                a.idAutoevaluacion,
+                a.idOferta_FK,
+                t.nombreTecnologo,
+                a.numeroAutoevaluacion
+            FROM autoevaluaciones_regi AS a
+            INNER JOIN programas AS p
+                ON a.idOferta_FK = p.idOferta
+            INNER JOIN tecnologos AS t
+                ON p.codigoTec_FK = t.codigo
+            WHERE a.estado = 'terminada'
+            ORDER BY t.nombreTecnologo
+        """
+
+        cursor.execute(sql)
+        resultado = cursor.fetchall()
+
+        return resultado
+    
         # Listar las condiciones disponibles
     def listarCondiciones(self):
 
@@ -150,6 +174,16 @@ class Menu:
         # Finalizar una autoevaluación
     def finalizarAutoevaluacion(self, id_autoevaluacion, oferta, numero):
 
+        progreso = self.progresoAutoevaluacion(id_autoevaluacion)
+
+        total_items = progreso[0]
+        items_asignados = progreso[1]
+
+        if items_asignados != total_items or total_items != 42:
+            raise ValueError(
+                "No se puede finalizar. Deben asignarse los 42 ítems."
+            )
+
         sql = """
             UPDATE autoevaluaciones_regi
             SET estado = 'terminada'
@@ -167,7 +201,7 @@ class Menu:
 
         elif numero == "Segunda":
             sql = """
-                UPDATE oferta
+                UPDATE programas
                 SET autoevaluacion2 = 'Realizada'
                 WHERE idOferta = %s
             """

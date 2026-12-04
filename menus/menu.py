@@ -43,9 +43,10 @@ class Menu:
             ==============================
 
             1. En registro
-            2. Completadas
+            2. Terminadas
             3. Crear autoevaluación
-            4. Atrás
+            4. Subir evidencias
+            5. Atrás
             """)
 
             opcion = input("Selecciona una opción: ")
@@ -54,12 +55,16 @@ class Menu:
                 self.registroAutoevaluaciones(usuario)
 
             elif opcion == "2":
-                print("La opción de completadas la desarrollaremos después.")
+                terminadas = acciones.Acciones()
+                terminadas.mostrarTerminadas(usuario)
 
             elif opcion == "3":
                 self.crearAutoevaluacion(usuario)
 
             elif opcion == "4":
+                print("Subir evidencias...")
+
+            elif opcion == "5":
                 print("Regresando al menú principal...")
                 break
 
@@ -86,7 +91,8 @@ class Menu:
                 pendientes.mostrarPendientes(usuario)
 
             elif opcion == "2":
-                print("Aquí mostraremos las autoevaluaciones terminadas.")
+                terminadas = acciones.Acciones()
+                terminadas.mostrarTerminadas(usuario)
 
             elif opcion == "3":
                 print("Regresando a Autoevaluaciones...")
@@ -94,6 +100,9 @@ class Menu:
 
             else:
                 print("Opción no válida")
+                
+        #Menu de la opcion de registro calificado
+        
     def registroCalificado(self, usuario):
 
         while True:
