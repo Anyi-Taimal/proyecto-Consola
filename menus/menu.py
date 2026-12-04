@@ -46,7 +46,8 @@ class Menu:
             2. Terminadas
             3. Crear autoevaluación
             4. Subir evidencias
-            5. Atrás
+            5. Calificar autoevaluación
+            6. Atrás
             """)
 
             opcion = input("Selecciona una opción: ")
@@ -65,6 +66,9 @@ class Menu:
                 print("Subir evidencias...")
 
             elif opcion == "5":
+                print("Calificar autoevaluación...")
+                break
+            elif opcion == "6":
                 print("Regresando al menú principal...")
                 break
 
