@@ -367,6 +367,21 @@ class Acciones:
             )
             return
         
+    def mostrarTerminadas(self, usuario):
+
+        registro = modelo.Menu()
+        terminadas = registro.listarAutoevaluacionesTerminadas()
+
+        print("\n========== AUTOEVALUACIONES TERMINADAS ==========")
+
+        if not terminadas:
+            print("\nNo hay autoevaluaciones terminadas.")
+            return
+
+        for indice, autoevaluacion in enumerate(terminadas, start=1):
+            print(f"\n{indice}. Tecnólogo: {autoevaluacion[2]}")
+            print(f"   Tipo: {autoevaluacion[3]} autoevaluación")
+        
     def subirEvidencias(self, usuario):
 
         registro = modelo.Menu()
