@@ -137,7 +137,7 @@ class Menu:
 
         return resultado    
     
-        # Listar los ítems asignados a una autoevaluación
+    # Listar los ítems asignados a una autoevaluación
     def listarItemsAsignados(self, id_condicion, id_autoevaluacion):
 
         sql = """
@@ -274,20 +274,6 @@ class Menu:
 
         cursor.execute(sql, (oferta, numero))
         resultado = cursor.fetchone()
-
-        return resultado
-    
-        # Consultar los ítems que ya fueron asignados
-    def listarItemsAsignados(self, id_autoevaluacion):
-
-        sql = """
-            SELECT idItemsAsignados_FK
-            FROM asignacionusu
-            WHERE idAutoevaluacion_FK = %s
-        """
-
-        cursor.execute(sql, (id_autoevaluacion,))
-        resultado = cursor.fetchall()
 
         return resultado
     
