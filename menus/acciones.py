@@ -366,3 +366,132 @@ class Acciones:
                 "Utiliza AAAA-MM-DD."
             )
             return
+        
+    def subirEvidencias(self, usuario):
+
+        registro = modelo.Menu()
+
+        print("\n========== SUBIR EVIDENCIAS ==========")
+
+        autoevaluaciones = registro.listarAutoevaluacionesTerminadas()
+
+        if not autoevaluaciones:
+            print("\nNo hay autoevaluaciones disponibles.")
+            return
+
+        print("\nSelecciona una autoevaluación:\n")
+
+        for indice, autoevaluacion in enumerate(autoevaluaciones, start=1):
+            print(f"{indice}. Tecnólogo: {autoevaluacion[2]}")
+            print(f"   Tipo: {autoevaluacion[3]} autoevaluación")
+
+        opcion = input("\nSelecciona una opción: ")
+
+        if not opcion.isdigit():
+            print("Debes ingresar un número.")
+            return
+
+        indice = int(opcion) - 1
+
+        if not 0 <= indice < len(autoevaluaciones):
+            print("Opción no válida.")
+            return
+
+        seleccionada = autoevaluaciones[indice]
+
+        id_autoevaluacion = seleccionada[0]
+
+        print("\nAutoevaluación seleccionada:")
+        print(f"Tecnólogo: {seleccionada[2]}")
+        print(f"Tipo: {seleccionada[3]}")
+
+            # Seleccionar una condición
+            
+        condiciones = registro.listarCondiciones()
+
+        if not condiciones:
+            print("\nNo hay condiciones disponibles.")
+            return
+
+        print("\nSelecciona una condición:\n")
+
+        for indice, condicion in enumerate(condiciones, start=1):
+            print(f"{indice}. {condicion[1]}")
+
+        opcion = input("\nSelecciona una opción: ")
+
+        if not opcion.isdigit():
+            print("Debes ingresar un número.")
+            return
+
+        indice = int(opcion) - 1
+
+        if not 0 <= indice < len(condiciones):
+            print("Opción no válida.")
+            return
+
+        id_condicion = condiciones[indice][0]
+
+        print(f"\nCondición seleccionada: {condiciones[indice][1]}")
+        
+                # Consultar los ítems asignados a la condición
+        items = registro.listarItemsAsignados(
+            id_condicion,
+            id_autoevaluacion
+        )
+
+        if not items:
+            print("\nEsta condición no tiene ítems asignados.")
+            return
+
+        print("\nSelecciona el ítem al que deseas subir evidencias:\n")
+
+        for indice, item in enumerate(items, start=1):
+            print(f"{indice}. {item[2]}")
+
+        opcion = input("\nSelecciona un ítem: ")
+
+        if not opcion.isdigit():
+            print("Debes ingresar un número.")
+            return
+
+        indice = int(opcion) - 1
+
+        if not 0 <= indice < len(items):
+            print("Opción no válida.")
+            return
+
+        item_seleccionado = items[indice]
+
+        id_asignacion = item_seleccionado[0]
+
+        print("\nÍtem seleccionado:")
+        print(item_seleccionado[2])
+        
+        documentos = []
+
+        while len(documentos) < 5:
+
+            nombre_documento = input(
+                f"\nEscribe el nombre del documento {len(documentos) + 1}: "
+            )
+
+            if not nombre_documento.strip():
+                print("Debes ingresar un nombre.")
+                continue
+
+            documentos.append(nombre_documento)
+
+            if len(documentos) == 5:
+                break
+
+            continuar = input("¿Deseas agregar otro documento? (s/n): ").lower()
+
+            if continuar != "s":
+                break
+
+        print("\nDocumentos registrados:")
+
+        for documento in documentos:
+            print(f"- {documento}")
+    

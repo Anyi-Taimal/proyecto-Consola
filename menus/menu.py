@@ -63,7 +63,8 @@ class Menu:
                 self.crearAutoevaluacion(usuario)
 
             elif opcion == "4":
-                print("Subir evidencias...")
+                evidencias = acciones.Acciones()
+                evidencias.subirEvidencias(usuario)
 
             elif opcion == "5":
                 print("Calificar autoevaluación...")

@@ -137,6 +137,27 @@ class Menu:
 
         return resultado    
     
+        # Listar los ítems asignados a una autoevaluación
+    def listarItemsAsignados(self, id_condicion, id_autoevaluacion):
+
+        sql = """
+            SELECT
+                a.idAsignacionUSU,
+                i.idItems,
+                i.`descripción`
+            FROM asignacionusu AS a
+            INNER JOIN items AS i
+                ON a.idItemsAsignados_FK = i.idItems
+            WHERE i.idCondicion_FK = %s
+            AND a.idAutoevaluacion_FK = %s
+            ORDER BY i.idItems
+        """
+
+        cursor.execute(sql, (id_condicion, id_autoevaluacion))
+        resultado = cursor.fetchall()
+
+        return resultado
+    
         # Consultar el progreso de una autoevaluación
     def progresoAutoevaluacion(self, id_autoevaluacion):
 
