@@ -45,7 +45,7 @@ class Menu:
             1. En registro
             2. Terminadas
             3. Crear autoevaluación
-            4. Subir evidencias
+            4. Evidencias
             5. Calificar autoevaluación
             6. Atrás
             """)
@@ -64,7 +64,7 @@ class Menu:
 
             elif opcion == "4":
                 evidencias = acciones.Acciones()
-                evidencias.subirEvidencias(usuario)
+                evidencias.menuEvidencias(usuario)
 
             elif opcion == "5":
                 print("Calificar autoevaluación...")
@@ -137,3 +137,32 @@ class Menu:
 
             else:
                 print("Opción no válida")
+                
+    #Menu de la opcion de evidencias
+            
+    def menuEvidencias(self, usuario):
+
+        while True:
+            print("""
+            ==============================
+                    EVIDENCIAS
+            ==============================
+
+            1. Subir evidencias
+            2. Ver evidencias
+            3. Atrás
+            """)
+
+            opcion = input("Selecciona una opción: ")
+
+            if opcion == "1":
+                self.subirEvidencias(usuario)
+
+            elif opcion == "2":
+                self.probarEvidencias(usuario)
+
+            elif opcion == "3":
+                break
+
+            else:
+                print("Opción no válida.")

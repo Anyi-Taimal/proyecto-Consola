@@ -509,4 +509,30 @@ class Acciones:
 
         for documento in documentos:
             print(f"- {documento}")
-    
+            
+    def probarEvidencias(self, usuario):
+
+        registro = modelo.Menu()
+
+        autoevaluaciones = registro.listarAutoevaluacionesTerminadas()
+
+        if not autoevaluaciones:
+            print("No hay autoevaluaciones disponibles.")
+            return
+
+        for indice, autoevaluacion in enumerate(autoevaluaciones, start=1):
+            print(f"{indice}. {autoevaluacion[2]} - {autoevaluacion[3]}")
+
+        opcion = input("Selecciona una autoevaluación: ")
+
+        if not opcion.isdigit() or not 1 <= int(opcion) <= len(autoevaluaciones):
+            print("Opción no válida.")
+            return
+
+        seleccionada = autoevaluaciones[int(opcion) - 1]
+
+        evidencias = registro.listarEvidencias(seleccionada[0])
+
+        for evidencia in evidencias:
+            print(evidencia)
+        

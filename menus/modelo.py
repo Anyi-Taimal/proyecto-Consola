@@ -158,6 +158,36 @@ class Menu:
 
         return resultado
     
+    # Listar las evidencias de una autoevaluación para solo ver
+    
+    def listarEvidencias(self, id_autoevaluacion):
+
+        sql = """
+            SELECT
+                c.nombreCondicion,
+                i.idItems,
+                i.`descripción`,
+                e.archivo1,
+                e.archivo2,
+                e.archivo3,
+                e.archivo4,
+                e.archivo5
+            FROM asignacionusu AS a
+            INNER JOIN items AS i
+                ON a.idItemsAsignados_FK = i.idItems
+            INNER JOIN condiciones AS c
+                ON i.idCondicion_FK = c.idCondicion
+            LEFT JOIN evidencias AS e
+                ON a.idAsignacionUSU = e.idAsignacionUSU_FK
+            WHERE a.idAutoevaluacion_FK = %s
+            ORDER BY c.nombreCondicion, i.idItems
+        """
+
+        cursor.execute(sql, (id_autoevaluacion,))
+        resultado = cursor.fetchall()
+
+        return resultado
+    
         # Consultar el progreso de una autoevaluación
     def progresoAutoevaluacion(self, id_autoevaluacion):
 
