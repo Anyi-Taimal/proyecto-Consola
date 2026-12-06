@@ -158,35 +158,40 @@ class Menu:
 
         return resultado
     
-    # Listar las evidencias de una autoevaluación para solo ver
-    
-    def listarEvidencias(self, id_autoevaluacion):
+    # Listar los ítems asignados a una autoevaluación según el rol
+    def listarItemsAsignadosPorRol(self, id_condicion, id_autoevaluacion, id_rol):
 
-        sql = """
-            SELECT
-                c.nombreCondicion,
-                i.idItems,
-                i.`descripción`,
-                e.archivo1,
-                e.archivo2,
-                e.archivo3,
-                e.archivo4,
-                e.archivo5
-            FROM asignacionusu AS a
-            INNER JOIN items AS i
-                ON a.idItemsAsignados_FK = i.idItems
-            INNER JOIN condiciones AS c
-                ON i.idCondicion_FK = c.idCondicion
-            LEFT JOIN evidencias AS e
-                ON a.idAsignacionUSU = e.idAsignacionUSU_FK
-            WHERE a.idAutoevaluacion_FK = %s
-            ORDER BY c.nombreCondicion, i.idItems
-        """
+            sql = """
+                SELECT
+                    a.idAsignacionUSU,
+                    i.idItems,
+                    i.`descripción`
+                FROM asignacionusu AS a
+                INNER JOIN items AS i
+                    ON a.idItemsAsignados_FK = i.idItems
+                WHERE i.idCondicion_FK = %s
+                AND a.idAutoevaluacion_FK = %s
+                AND (
+                    a.idRol1_FK = %s
+                    OR a.idRol2_FK = %s
+                    OR a.idRol3_FK = %s
+                    OR a.idRol4_FK = %s
+                )
+                ORDER BY i.idItems
+            """
 
-        cursor.execute(sql, (id_autoevaluacion,))
-        resultado = cursor.fetchall()
+            cursor.execute(sql, (
+                id_condicion,
+                id_autoevaluacion,
+                id_rol,
+                id_rol,
+                id_rol,
+                id_rol
+            ))
 
-        return resultado
+            resultado = cursor.fetchall()
+
+            return resultado
     
         # Consultar el progreso de una autoevaluación
     def progresoAutoevaluacion(self, id_autoevaluacion):
@@ -390,3 +395,99 @@ class Menu:
         database.commit()
 
         return cursor.lastrowid
+    
+    def guardarValoracionIndividual(self, id_evidencia, id_usuario, calificacion, observaciones):
+
+        sql = """
+            INSERT INTO valoracionindividual (
+                idEvidencia_FK,
+                idUsuario_FK,
+                calificacion,
+                observaciones
+            )
+            VALUES (%s, %s, %s, %s)
+            ON DUPLICATE KEY UPDATE
+                calificacion = VALUES(calificacion),
+                observaciones = VALUES(observaciones)
+        """
+
+        valores = (
+            id_evidencia,
+            id_usuario,
+            calificacion,
+            observaciones
+        )
+
+        cursor.execute(sql, valores)
+        database.commit()
+
+        return cursor.rowcount
+    
+    def listarEvidenciasParaCalificar(self, id_autoevaluacion, id_rol):
+
+        sql = """
+            SELECT
+                e.idEvidencia,
+                c.nombreCondicion,
+                i.idItems,
+                i.`descripción`,
+                e.archivo1,
+                e.archivo2,
+                e.archivo3,
+                e.archivo4,
+                e.archivo5
+            FROM asignacionusu AS a
+            INNER JOIN items AS i
+                ON a.idItemsAsignados_FK = i.idItems
+            INNER JOIN condiciones AS c
+                ON i.idCondicion_FK = c.idCondicion
+            INNER JOIN evidencias AS e
+                ON a.idAsignacionUSU = e.idAsignacionUSU_FK
+            WHERE a.idAutoevaluacion_FK = %s
+            AND (
+                a.idRol1_FK = %s
+                OR a.idRol2_FK = %s
+                OR a.idRol3_FK = %s
+                OR a.idRol4_FK = %s
+            )
+            ORDER BY c.nombreCondicion, i.idItems
+        """
+
+        cursor.execute(sql, (
+            id_autoevaluacion,
+            id_rol,
+            id_rol,
+            id_rol,
+            id_rol
+        ))
+
+        resultado = cursor.fetchall()
+        return resultado
+    
+    def listarEvidencias(self, id_autoevaluacion):
+
+        sql = """
+            SELECT
+                c.nombreCondicion,
+                i.idItems,
+                i.`descripción`,
+                e.archivo1,
+                e.archivo2,
+                e.archivo3,
+                e.archivo4,
+                e.archivo5
+            FROM asignacionusu AS a
+            INNER JOIN items AS i
+                ON a.idItemsAsignados_FK = i.idItems
+            INNER JOIN condiciones AS c
+                ON i.idCondicion_FK = c.idCondicion
+            LEFT JOIN evidencias AS e
+                ON a.idAsignacionUSU = e.idAsignacionUSU_FK
+            WHERE a.idAutoevaluacion_FK = %s
+            ORDER BY c.nombreCondicion, i.idItems
+        """
+
+        cursor.execute(sql, (id_autoevaluacion,))
+        resultado = cursor.fetchall()
+
+        return resultado

@@ -61,15 +61,16 @@ class Menu:
                 terminadas.mostrarTerminadas(usuario)
 
             elif opcion == "3":
-                self.crearAutoevaluacion(usuario)
+                crear = acciones.Acciones()
+                crear.crearAutoevaluacion(usuario)
 
             elif opcion == "4":
                 evidencias = acciones.Acciones()
                 evidencias.menuEvidencias(usuario)
 
             elif opcion == "5":
-                print("Calificar autoevaluación...")
-                break
+                calificar = acciones.Acciones()
+                calificar.calificarAutoevaluacion(usuario)
             elif opcion == "6":
                 print("Regresando al menú principal...")
                 break

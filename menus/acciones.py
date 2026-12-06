@@ -388,6 +388,7 @@ class Acciones:
             
             #Subir evidencias
                 
+    
     def subirEvidencias(self, usuario):
 
         registro = modelo.Menu()
@@ -421,113 +422,134 @@ class Acciones:
         seleccionada = autoevaluaciones[indice]
 
         id_autoevaluacion = seleccionada[0]
+        id_usuario = usuario[0]
 
         print("\nAutoevaluación seleccionada:")
         print(f"Tecnólogo: {seleccionada[2]}")
         print(f"Tipo: {seleccionada[3]}")
 
+        # Ciclo para seguir subiendo evidencias
+        while True:
+
             # Seleccionar una condición
-            
-        condiciones = registro.listarCondiciones()
+            condiciones = registro.listarCondiciones()
 
-        if not condiciones:
-            print("\nNo hay condiciones disponibles.")
-            return
+            if not condiciones:
+                print("\nNo hay condiciones disponibles.")
+                return
 
-        print("\nSelecciona una condición:\n")
+            print("\nSelecciona una condición:\n")
 
-        for indice, condicion in enumerate(condiciones, start=1):
-            print(f"{indice}. {condicion[1]}")
+            for indice, condicion in enumerate(condiciones, start=1):
+                print(f"{indice}. {condicion[1]}")
 
-        opcion = input("\nSelecciona una opción: ")
+            opcion = input("\nSelecciona una opción: ")
 
-        if not opcion.isdigit():
-            print("Debes ingresar un número.")
-            return
-
-        indice = int(opcion) - 1
-
-        if not 0 <= indice < len(condiciones):
-            print("Opción no válida.")
-            return
-
-        id_condicion = condiciones[indice][0]
-
-        print(f"\nCondición seleccionada: {condiciones[indice][1]}")
-        
-                # Consultar los ítems asignados a la condición
-        items = registro.listarItemsAsignados(
-            id_condicion,
-            id_autoevaluacion
-        )
-
-        if not items:
-            print("\nEsta condición no tiene ítems asignados.")
-            return
-
-        print("\nSelecciona el ítem al que deseas subir evidencias:\n")
-
-        for indice, item in enumerate(items, start=1):
-            print(f"{indice}. {item[2]}")
-
-        opcion = input("\nSelecciona un ítem: ")
-
-        if not opcion.isdigit():
-            print("Debes ingresar un número.")
-            return
-
-        indice = int(opcion) - 1
-
-        if not 0 <= indice < len(items):
-            print("Opción no válida.")
-            return
-
-        item_seleccionado = items[indice]
-
-        id_asignacion = item_seleccionado[0]
-        id_usuario = usuario[0]
-
-        print("\nÍtem seleccionado:")
-        print(item_seleccionado[2])
-        
-        documentos = []
-
-        while len(documentos) < 5:
-
-            nombre_documento = input(
-                f"\nEscribe el nombre del documento {len(documentos) + 1}: "
-            )
-
-            if not nombre_documento.strip():
-                print("Debes ingresar un nombre.")
+            if not opcion.isdigit():
+                print("Debes ingresar un número.")
                 continue
 
-            documentos.append(nombre_documento)
+            indice = int(opcion) - 1
 
-            if len(documentos) == 5:
-                break
+            if not 0 <= indice < len(condiciones):
+                print("Opción no válida.")
+                continue
 
-            continuar = input(
-                "¿Deseas agregar otro documento? (s/n): "
-            ).lower()
+            id_condicion = condiciones[indice][0]
 
-            if continuar != "s":
-                break
+            print(f"\nCondición seleccionada: {condiciones[indice][1]}")
 
-        # Guardar las evidencias
-        try:
-            evidencia = registro.guardarEvidencias(
-                id_asignacion,
-                id_usuario,
-                documentos
+            # Consultar los ítems asignados a la condición
+            items = registro.listarItemsAsignados(
+                id_condicion,
+                id_autoevaluacion
             )
 
-            print("\n¡Evidencias guardadas correctamente!")
-            print(f"Número de registro: {evidencia}")
+            if not items:
+                print("\nEsta condición no tiene ítems asignados.")
+                continue
 
-        except Exception as error:
-            print("\nNo se pudieron guardar las evidencias.")
-            print(f"Error: {error}")
+            print("\nSelecciona el ítem al que deseas subir evidencias:\n")
+
+            for indice, item in enumerate(items, start=1):
+                print(f"{indice}. {item[2]}")
+
+            opcion = input("\nSelecciona un ítem: ")
+
+            if not opcion.isdigit():
+                print("Debes ingresar un número.")
+                continue
+
+            indice = int(opcion) - 1
+
+            if not 0 <= indice < len(items):
+                print("Opción no válida.")
+                continue
+
+            item_seleccionado = items[indice]
+
+            id_asignacion = item_seleccionado[0]
+
+            print("\nÍtem seleccionado:")
+            print(item_seleccionado[2])
+
+            documentos = []
+
+            while len(documentos) < 5:
+
+                nombre_documento = input(
+                    f"\nEscribe el nombre del documento {len(documentos) + 1}: "
+                )
+
+                if not nombre_documento.strip():
+                    print("Debes ingresar un nombre.")
+                    continue
+
+                documentos.append(nombre_documento)
+
+                if len(documentos) == 5:
+                    break
+
+                continuar = input(
+                    "¿Deseas agregar otro documento? (s/n): "
+                ).lower()
+
+                if continuar != "s":
+                    break
+
+            # Guardar las evidencias
+            try:
+                evidencia = registro.guardarEvidencias(
+                    id_asignacion,
+                    id_usuario,
+                    documentos
+                )
+
+                print("\n¡Evidencias guardadas correctamente!")
+                print(f"Número de registro: {evidencia}")
+
+                print("\n¿Qué deseas hacer?")
+                print("1. Seguir subiendo evidencias")
+                print("2. Dejar pendiente la carga de evidencias")
+
+                opcion = input("\nSelecciona una opción: ")
+
+                if opcion == "1":
+                    continue
+
+                elif opcion == "2":
+                    print("\nLa carga de evidencias quedó pendiente.")
+                    return
+
+                else:
+                    print("\nOpción no válida. La carga quedó pendiente.")
+                    return
+
+            except Exception as error:
+                print("\nNo se pudieron guardar las evidencias.")
+                print(f"Error: {error}")
+                return
+
             
     def menuEvidencias(self, usuario):
         while True:
@@ -603,3 +625,90 @@ class Acciones:
             else:
                 print("  - Sin evidencias")
             
+    def calificarAutoevaluacion(self, usuario):
+
+        registro = modelo.Menu()
+
+        autoevaluaciones = registro.listarAutoevaluacionesTerminadas()
+
+        if not autoevaluaciones:
+            print("No hay autoevaluaciones disponibles.")
+            return
+
+        print("\n========== AUTOEVALUACIONES DISPONIBLES ==========")
+
+        for indice, autoevaluacion in enumerate(autoevaluaciones, start=1):
+            print(f"{indice}. {autoevaluacion[2]} - {autoevaluacion[3]}")
+
+        opcion = input("\nSelecciona una autoevaluación: ")
+
+        if not opcion.isdigit() or not 1 <= int(opcion) <= len(autoevaluaciones):
+            print("Opción no válida.")
+            return
+
+        seleccionada = autoevaluaciones[int(opcion) - 1]
+
+        id_autoevaluacion = seleccionada[0]
+        id_rol = usuario[10]
+
+        evidencias = registro.listarEvidenciasParaCalificar(
+            id_autoevaluacion,
+            id_rol
+        )
+
+        if not evidencias:
+            print("No hay evidencias asignadas a tu rol en esta autoevaluación.")
+            return
+
+        print("\n========== EVIDENCIAS PARA CALIFICAR ==========")
+
+        for indice, evidencia in enumerate(evidencias, start=1):
+
+            condicion = evidencia[1]
+            id_item = evidencia[2]
+            descripcion = evidencia[3]
+            documentos = evidencia[4:9]
+
+            print(f"\n{indice}. {condicion.upper()}")
+            print(f"Ítem {id_item}: {descripcion}")
+
+            archivos = [archivo for archivo in documentos if archivo]
+
+            if archivos:
+                for archivo in archivos:
+                    print(f"  - {archivo}")
+            else:
+                print("  - Sin documentos")
+
+        opcion = input("\nSelecciona la evidencia que deseas calificar: ")
+
+        if not opcion.isdigit() or not 1 <= int(opcion) <= len(evidencias):
+            print("Opción no válida.")
+            return
+
+        evidencia_seleccionada = evidencias[int(opcion) - 1]
+
+        id_evidencia = evidencia_seleccionada[0]
+
+        while True:
+            try:
+                calificacion = float(input("Ingresa la calificación (0.0 a 5.0): "))
+
+                if 0 <= calificacion <= 5 and round(calificacion, 1) == calificacion:
+                    break
+
+                print("La calificación debe estar entre 0.0 y 5.0, con un decimal como máximo.")
+
+            except ValueError:
+                print("Ingresa un número válido.")
+
+        observaciones = input("Observaciones (opcional): ").strip()
+
+        registro.guardarValoracionIndividual(
+            id_evidencia,
+            usuario[0],
+            calificacion,
+            observaciones if observaciones else None
+        )
+
+        print("Calificación guardada correctamente.")
