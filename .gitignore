@@ -1,0 +1,3 @@
+# Archivos temporales y compilados de Python
+__pycache__/
+*.py[cod]
