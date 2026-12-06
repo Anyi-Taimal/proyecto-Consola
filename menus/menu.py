@@ -1,3 +1,4 @@
+from menus import modelo
 import menus.acciones as acciones
 
 class Menu:
@@ -105,7 +106,7 @@ class Menu:
 
             else:
                 print("Opción no válida")
-                
+                                    
         #Menu de la opcion de registro calificado
         
     def registroCalificado(self, usuario):
@@ -138,31 +139,4 @@ class Menu:
             else:
                 print("Opción no válida")
                 
-    #Menu de la opcion de evidencias
-            
-    def menuEvidencias(self, usuario):
-
-        while True:
-            print("""
-            ==============================
-                    EVIDENCIAS
-            ==============================
-
-            1. Subir evidencias
-            2. Ver evidencias
-            3. Atrás
-            """)
-
-            opcion = input("Selecciona una opción: ")
-
-            if opcion == "1":
-                self.subirEvidencias(usuario)
-
-            elif opcion == "2":
-                self.probarEvidencias(usuario)
-
-            elif opcion == "3":
-                break
-
-            else:
-                print("Opción no válida.")
+    

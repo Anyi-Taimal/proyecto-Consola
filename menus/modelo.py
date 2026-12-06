@@ -358,3 +358,35 @@ class Menu:
         database.commit()
 
         return cursor.lastrowid
+    
+    def guardarEvidencias(self, id_asignacion, id_usuario, documentos):
+
+        archivos = documentos + [None] * (5 - len(documentos))
+
+        sql = """
+            INSERT INTO evidencias (
+                idAsignacionUSU_FK,
+                idAsegurameinto_FK,
+                archivo1,
+                archivo2,
+                archivo3,
+                archivo4,
+                archivo5
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+        """
+
+        valores = (
+            id_asignacion,
+            id_usuario,
+            archivos[0],
+            archivos[1],
+            archivos[2],
+            archivos[3],
+            archivos[4]
+        )
+
+        cursor.execute(sql, valores)
+        database.commit()
+
+        return cursor.lastrowid

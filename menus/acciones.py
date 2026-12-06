@@ -1,5 +1,9 @@
+from dbm import error
+
 import menus.modelo as modelo
 from datetime import datetime
+import mysql.connector
+import usuarios.conexion as conexion
 
 class Acciones:
 
@@ -381,7 +385,9 @@ class Acciones:
         for indice, autoevaluacion in enumerate(terminadas, start=1):
             print(f"\n{indice}. Tecnólogo: {autoevaluacion[2]}")
             print(f"   Tipo: {autoevaluacion[3]} autoevaluación")
-        
+            
+            #Subir evidencias
+                
     def subirEvidencias(self, usuario):
 
         registro = modelo.Menu()
@@ -479,6 +485,7 @@ class Acciones:
         item_seleccionado = items[indice]
 
         id_asignacion = item_seleccionado[0]
+        id_usuario = usuario[0]
 
         print("\nÍtem seleccionado:")
         print(item_seleccionado[2])
@@ -500,15 +507,52 @@ class Acciones:
             if len(documentos) == 5:
                 break
 
-            continuar = input("¿Deseas agregar otro documento? (s/n): ").lower()
+            continuar = input(
+                "¿Deseas agregar otro documento? (s/n): "
+            ).lower()
 
             if continuar != "s":
                 break
 
-        print("\nDocumentos registrados:")
+        # Guardar las evidencias
+        try:
+            evidencia = registro.guardarEvidencias(
+                id_asignacion,
+                id_usuario,
+                documentos
+            )
 
-        for documento in documentos:
-            print(f"- {documento}")
+            print("\n¡Evidencias guardadas correctamente!")
+            print(f"Número de registro: {evidencia}")
+
+        except Exception as error:
+            print("\nNo se pudieron guardar las evidencias.")
+            print(f"Error: {error}")
+            
+    def menuEvidencias(self, usuario):
+        while True:
+            print("""
+            ==============================
+                    EVIDENCIAS
+            ==============================
+
+            1. Subir evidencias
+            2. Ver evidencias
+            3. Atrás
+            """)
+
+            opcion = input("Selecciona una opción: ")
+
+            if opcion == "1":
+                self.subirEvidencias(usuario)
+            elif opcion == "2":
+                self.probarEvidencias(usuario)
+            elif opcion == "3":
+                break
+            else:
+                print("Opción no válida.")
+    
+    
             
     def probarEvidencias(self, usuario):
 
@@ -533,6 +577,29 @@ class Acciones:
 
         evidencias = registro.listarEvidencias(seleccionada[0])
 
+        print("\n========== EVIDENCIAS ==========")
+        print(f"Tecnólogo: {seleccionada[2]}")
+        print(f"Autoevaluación: {seleccionada[3]}")
+
+        condicion_actual = None
+
         for evidencia in evidencias:
-            print(evidencia)
-        
+
+            condicion = evidencia[0]
+            id_item = evidencia[1]
+            documentos = evidencia[3:8]
+
+            if condicion != condicion_actual:
+                condicion_actual = condicion
+                print(f"\n========== {condicion.upper()} ==========")
+
+            print(f"\nÍtem {id_item}")
+
+            archivos = [archivo for archivo in documentos if archivo]
+
+            if archivos:
+                for archivo in archivos:
+                    print(f"  - {archivo}")
+            else:
+                print("  - Sin evidencias")
+            
