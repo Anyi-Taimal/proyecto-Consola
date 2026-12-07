@@ -682,3 +682,138 @@ class Menu:
         database.commit()
 
         return True
+    
+    def calcularValoracionPorRol(self, id_asignacion):
+
+        sql = """
+            SELECT
+                a.idRol1_FK,
+                a.idRol2_FK,
+                a.idRol3_FK,
+                a.idRol4_FK,
+
+                AVG(CASE
+                    WHEN u.idRoles_FK = a.idRol1_FK
+                    THEN vi.calificacion
+                END) AS promedioRol1,
+
+                AVG(CASE
+                    WHEN u.idRoles_FK = a.idRol2_FK
+                    THEN vi.calificacion
+                END) AS promedioRol2,
+
+                AVG(CASE
+                    WHEN u.idRoles_FK = a.idRol3_FK
+                    THEN vi.calificacion
+                END) AS promedioRol3,
+
+                AVG(CASE
+                    WHEN u.idRoles_FK = a.idRol4_FK
+                    THEN vi.calificacion
+                END) AS promedioRol4
+
+            FROM asignacionusu AS a
+
+            LEFT JOIN valoracionindividual AS vi
+                ON a.idAsignacionUSU = vi.idAsignacionUSU_FK
+
+            LEFT JOIN usuarios AS u
+                ON vi.idUsuario_FK = u.idUsuario
+
+            WHERE a.idAsignacionUSU = %s
+
+            GROUP BY
+                a.idAsignacionUSU,
+                a.idRol1_FK,
+                a.idRol2_FK,
+                a.idRol3_FK,
+                a.idRol4_FK
+        """
+
+        cursor.execute(sql, (id_asignacion,))
+        resultado = cursor.fetchone()
+
+        return resultado
+    
+    def guardarValoracionConsolidada(self, id_asignacion):
+
+        promedios = self.calcularValoracionPorRol(id_asignacion)
+
+        if not promedios:
+            return False
+
+        rol1, rol2, rol3, rol4 = promedios[4:8]
+
+        # Verificar que los cuatro roles tengan calificaciones
+        if None in (rol1, rol2, rol3, rol4):
+            return False
+
+        ponderado_final = (rol1 + rol2 + rol3 + rol4) / 4
+
+        sql = """
+            INSERT INTO valoracion (
+                idAsignacionUSU_FK,
+                rol1VAL,
+                porcentaje1,
+                rol2VAL,
+                porcentaje2,
+                rol3VAL,
+                porcentaje3,
+                rol4VAL,
+                porcentaje4,
+                ponderadoFinal
+            )
+            VALUES (%s, %s, 25, %s, 25, %s, 25, %s, 25, %s)
+            ON DUPLICATE KEY UPDATE
+                rol1VAL = VALUES(rol1VAL),
+                rol2VAL = VALUES(rol2VAL),
+                rol3VAL = VALUES(rol3VAL),
+                rol4VAL = VALUES(rol4VAL),
+                ponderadoFinal = VALUES(ponderadoFinal)
+        """
+
+        valores = (
+            id_asignacion,
+            rol1,
+            rol2,
+            rol3,
+            rol4,
+            ponderado_final
+        )
+
+        cursor.execute(sql, valores)
+        database.commit()
+
+        return True
+    
+    def listarValoracionesPorCondicion(self, id_autoevaluacion):
+
+        sql = """
+            SELECT
+                a.idAsignacionUSU,
+                i.idItems,
+                i.`descripción`,
+                c.idCondicion,
+                c.nombreCondicion,
+                v.ponderadoFinal
+
+            FROM asignacionusu AS a
+
+            INNER JOIN items AS i
+                ON a.idItemsAsignados_FK = i.idItems
+
+            INNER JOIN condiciones AS c
+                ON i.idCondicion_FK = c.idCondicion
+
+            LEFT JOIN valoracion AS v
+                ON a.idAsignacionUSU = v.idAsignacionUSU_FK
+
+            WHERE a.idAutoevaluacion_FK = %s
+
+            ORDER BY c.idCondicion, i.idItems
+        """
+
+        cursor.execute(sql, (id_autoevaluacion,))
+        resultado = cursor.fetchall()
+
+        return resultado
