@@ -598,25 +598,38 @@ class Menu:
 
         return resultado
     
-    def listarAutoevaluacionesParaCalificar(self):
+    def listarAutoevaluacionesParaCalificar(self, id_rol):
 
         sql = """
-            SELECT
+            SELECT DISTINCT
                 a.idAutoevaluacion,
                 a.idOferta_FK,
                 t.nombreTecnologo,
                 a.numeroAutoevaluacion
             FROM autoevaluaciones_regi AS a
+
             INNER JOIN programas AS p
                 ON a.idOferta_FK = p.idOferta
+
             INNER JOIN tecnologos AS t
                 ON p.codigoTec_FK = t.codigo
+
+            INNER JOIN asignacionusu AS au
+                ON a.idAutoevaluacion = au.idAutoevaluacion_FK
+
             WHERE a.estado = 'terminada'
             AND a.estadoProceso = 'Calificación'
+            AND (
+                au.idRol1_FK = %s
+                OR au.idRol2_FK = %s
+                OR au.idRol3_FK = %s
+                OR au.idRol4_FK = %s
+            )
+
             ORDER BY t.nombreTecnologo
         """
 
-        cursor.execute(sql)
+        cursor.execute(sql, (id_rol, id_rol, id_rol, id_rol))
         resultado = cursor.fetchall()
 
         return resultado

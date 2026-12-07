@@ -6,34 +6,64 @@ class Menu:
     def inicio(self, usuario):
 
         while True:
-            print("""
-            ==============================
-                  MENÚ PRINCIPAL
-            ==============================
 
-            1. Registro calificado
-            2. Autoevaluaciones
-            3. Renovacion registro calificado
-            4. Salir
-            """)
+            if usuario[10] == 10:
+                print("""
+                ==============================
+                    MENÚ PRINCIPAL
+                ==============================
 
-            opcion = input("Selecciona una opción: ")
+                1. Registro calificado
+                2. Autoevaluaciones
+                3. Renovación registro calificado
+                4. Salir
+                """)
 
-            if opcion == "1":
-                self.registroCalificado(usuario)
+                opcion = input("Selecciona una opción: ")
 
-            elif opcion == "2":
-                self.autoevaluaciones(usuario)
-            
-            elif opcion == "3":
-                self.renovacionRegistroCalificado(usuario)
+                if opcion == "1":
+                    self.registroCalificado(usuario)
 
-            elif opcion == "4":
-                print("¡Hasta pronto!")
-                break
+                elif opcion == "2":
+                    self.autoevaluaciones(usuario)
+
+                elif opcion == "3":
+                    self.renovacionRegistroCalificado(usuario)
+
+                elif opcion == "4":
+                    print("¡Hasta pronto!")
+                    break
+
+                else:
+                    print("Opción no válida, intenta nuevamente")
 
             else:
-                print("Opción no válida, intenta nuevamente")
+                print("""
+                ==============================
+                    MENÚ PRINCIPAL
+                ==============================
+
+                1. Ver autoevaluaciones asignadas
+                2. Calificar autoevaluaciones
+                3. Salir
+                """)
+
+                opcion = input("Selecciona una opción: ")
+
+                if opcion == "1":
+                    consulta = acciones.Acciones()
+                    consulta.mostrarAutoevaluacionesAsignadas(usuario)
+
+                elif opcion == "2":
+                    calificar = acciones.Acciones()
+                    calificar.calificarAutoevaluacion(usuario)
+
+                elif opcion == "3":
+                    print("¡Hasta pronto!")
+                    break
+
+                else:
+                    print("Opción no válida, intenta nuevamente")
                 
     def autoevaluaciones(self, usuario):
 
@@ -140,5 +170,31 @@ class Menu:
 
             else:
                 print("Opción no válida")
+                
+                
+    def renovacionRegistroCalificado(self, usuario):
+
+        while True:
+            print("""
+            =====================================
+            RENOVACIÓN REGISTRO CALIFICADO
+            =====================================
+
+            1. Seleccionar tecnólogo
+            2. Atrás
+            """)
+
+            opcion = input("Selecciona una opción: ")
+
+            if opcion == "1":
+                print("\nFuncionalidad de selección de tecnólogos.")
+                print("Próximamente podrás subir evidencias por condición.")
+
+            elif opcion == "2":
+                print("\nRegresando al menú principal...")
+                break
+
+            else:
+                print("\nOpción no válida.")
                 
     

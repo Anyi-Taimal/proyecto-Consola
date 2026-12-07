@@ -741,7 +741,9 @@ class Acciones:
 
         registro = modelo.Menu()
 
-        autoevaluaciones = registro.listarAutoevaluacionesParaCalificar()
+        id_rol = usuario[10]
+
+        autoevaluaciones = registro.listarAutoevaluacionesParaCalificar(id_rol)
 
         if not autoevaluaciones:
             print("No hay autoevaluaciones disponibles.")
@@ -824,3 +826,20 @@ class Acciones:
         )
 
         print("Calificación guardada correctamente.")
+        
+    def mostrarAutoevaluacionesAsignadas(self, usuario):
+
+        registro = modelo.Menu()
+        id_rol = usuario[10]
+
+        autoevaluaciones = registro.listarAutoevaluacionesParaCalificar(id_rol)
+
+        print("\n========== AUTOEVALUACIONES ASIGNADAS ==========")
+
+        if not autoevaluaciones:
+            print("\nNo tienes autoevaluaciones asignadas.")
+            return
+
+        for indice, autoevaluacion in enumerate(autoevaluaciones, start=1):
+            print(f"\n{indice}. Tecnólogo: {autoevaluacion[2]}")
+            print(f"   Tipo: {autoevaluacion[3]} autoevaluación")
