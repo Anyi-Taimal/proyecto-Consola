@@ -90,6 +90,7 @@ class Menu:
             INNER JOIN tecnologos AS t
                 ON p.codigoTec_FK = t.codigo
             WHERE a.estado = 'terminada'
+                AND a.estadoProceso = 'Carga de evidencias'
             ORDER BY t.nombreTecnologo
         """
 
@@ -97,6 +98,31 @@ class Menu:
         resultado = cursor.fetchall()
 
         return resultado
+    
+    
+    def listarAutoevaluacionesEnCalificacion(self):
+
+        sql = """
+            SELECT
+                a.idAutoevaluacion,
+                a.idOferta_FK,
+                t.nombreTecnologo,
+                a.numeroAutoevaluacion
+            FROM autoevaluaciones_regi AS a
+            INNER JOIN programas AS p
+                ON a.idOferta_FK = p.idOferta
+            INNER JOIN tecnologos AS t
+                ON p.codigoTec_FK = t.codigo
+            WHERE a.estado = 'terminada'
+            AND a.estadoProceso = 'Calificación'
+            ORDER BY t.nombreTecnologo
+        """
+
+        cursor.execute(sql)
+        resultado = cursor.fetchall()
+
+        return resultado
+    
     
         # Listar las condiciones disponibles
     def listarCondiciones(self):
@@ -795,6 +821,11 @@ class Menu:
                 i.`descripción`,
                 c.idCondicion,
                 c.nombreCondicion,
+
+                v.rol1VAL,
+                v.rol2VAL,
+                v.rol3VAL,
+                v.rol4VAL,
                 v.ponderadoFinal
 
             FROM asignacionusu AS a

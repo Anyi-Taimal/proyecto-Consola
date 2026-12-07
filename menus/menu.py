@@ -43,12 +43,11 @@ class Menu:
                 AUTOEVALUACIONES
             ==============================
 
-            1. En registro
-            2. Terminadas
-            3. Crear autoevaluación
-            4. Evidencias
-            5. Calificar autoevaluación
-            6. Atrás
+            1. Estado
+            2. Crear autoevaluación
+            3. Evidencias
+            4. Calificar autoevaluación
+            5. Atrás
             """)
 
             opcion = input("Selecciona una opción: ")
@@ -57,21 +56,18 @@ class Menu:
                 self.registroAutoevaluaciones(usuario)
 
             elif opcion == "2":
-                terminadas = acciones.Acciones()
-                terminadas.mostrarTerminadas(usuario)
-
-            elif opcion == "3":
                 crear = acciones.Acciones()
                 crear.crearAutoevaluacion(usuario)
 
-            elif opcion == "4":
+            elif opcion == "3":
                 evidencias = acciones.Acciones()
                 evidencias.menuEvidencias(usuario)
 
-            elif opcion == "5":
+            elif opcion == "4":
                 calificar = acciones.Acciones()
                 calificar.calificarAutoevaluacion(usuario)
-            elif opcion == "6":
+
+            elif opcion == "5":
                 print("Regresando al menú principal...")
                 break
 
@@ -83,12 +79,13 @@ class Menu:
         while True:
             print("""
             ==============================
-                REGISTRO
+                    ESTADO
             ==============================
 
-            1. Pendientes
-            2. Terminadas
-            3. Atrás
+            1. Pendientes por asignar roles
+            2. Listas para cargar evidencias
+            3. En proceso de calificación
+            4. Atrás
             """)
 
             opcion = input("Selecciona una opción: ")
@@ -98,10 +95,14 @@ class Menu:
                 pendientes.mostrarPendientes(usuario)
 
             elif opcion == "2":
-                terminadas = acciones.Acciones()
-                terminadas.mostrarTerminadas(usuario)
+                evidencias = acciones.Acciones()
+                evidencias.mostrarTerminadas(usuario)
 
             elif opcion == "3":
+                calificacion = acciones.Acciones()
+                calificacion.mostrarEnCalificacion(usuario)
+
+            elif opcion == "4":
                 print("Regresando a Autoevaluaciones...")
                 break
 

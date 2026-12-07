@@ -386,8 +386,107 @@ class Acciones:
             print(f"\n{indice}. Tecnólogo: {autoevaluacion[2]}")
             print(f"   Tipo: {autoevaluacion[3]} autoevaluación")
             
-            #Subir evidencias
+    
+    
+    def mostrarEnCalificacion(self, usuario):
+
+        registro = modelo.Menu()
+        en_calificacion = registro.listarAutoevaluacionesEnCalificacion()
+
+        print("\n========== AUTOEVALUACIONES EN CALIFICACIÓN ==========")
+
+        if not en_calificacion:
+            print("\nNo hay autoevaluaciones en proceso de calificación.")
+            return
+
+        for indice, autoevaluacion in enumerate(en_calificacion, start=1):
+            print(f"\n{indice}. Tecnólogo: {autoevaluacion[2]}")
+            print(f"   Tipo: {autoevaluacion[3]} autoevaluación")
+
+        try:
+            seleccion = int(input("\nSelecciona una autoevaluación (0 para volver): "))
+
+            if seleccion == 0:
+                return
+
+            if seleccion < 1 or seleccion > len(en_calificacion):
+                print("\nSelección no válida.")
+                return
+
+            autoevaluacion_seleccionada = en_calificacion[seleccion - 1]
+            id_autoevaluacion = autoevaluacion_seleccionada[0]
+
+            resultado = registro.listarValoracionesPorCondicion(id_autoevaluacion)
+
+            condiciones = {}
+
+            for item in resultado:
+                id_condicion = item[3]
+                nombre_condicion = item[4]
+                calificacion = item[9]
+
+                if id_condicion not in condiciones:
+                    condiciones[id_condicion] = {
+                        "nombre": nombre_condicion,
+                        "calificaciones": []
+                    }
+
+                if calificacion is not None:
+                    condiciones[id_condicion]["calificaciones"].append(
+                        float(calificacion)
+                    )
+
+            print("\n========== AVANCE POR CONDICIÓN ==========")
+
+            lista_condiciones = list(condiciones.items())
+
+            for indice, (id_condicion, condicion) in enumerate(lista_condiciones, start=1):
+
+                calificaciones = condicion["calificaciones"]
+
+                if calificaciones:
+                    promedio = sum(calificaciones) / len(calificaciones)
+                    texto_promedio = f"{promedio:.2f}"
+                else:
+                    texto_promedio = "Sin calificaciones"
+
+                print(f"\n{indice}. {condicion['nombre']}")
+                print(f"   Promedio: {texto_promedio}")
+
+            try:
+                seleccion_condicion = int(
+                    input("\nSelecciona una condición (0 para volver): ")
+                )
+
+                if seleccion_condicion == 0:
+                    return
+
+                if seleccion_condicion < 1 or seleccion_condicion > len(lista_condiciones):
+                    print("\nSelección no válida.")
+                    return
+
+                id_condicion_seleccionada = lista_condiciones[seleccion_condicion - 1][0]
+
+                print("\n========== DETALLE DE LA CONDICIÓN ==========")
+
+                for item in resultado:
+                    if item[3] == id_condicion_seleccionada:
+                        print(f"\nÍtem {item[1]}: {item[2]}")
+                        print(f"Rol 1: {item[5] if item[5] is not None else 'Pendiente'}")
+                        print(f"Rol 2: {item[6] if item[6] is not None else 'Pendiente'}")
+                        print(f"Rol 3: {item[7] if item[7] is not None else 'Pendiente'}")
+                        print(f"Rol 4: {item[8] if item[8] is not None else 'Pendiente'}")
+                        print(
+                            "Consolidado:",
+                            item[9] if item[9] is not None else "Pendiente"
+                        )
+            except ValueError:
+                print("\nDebes ingresar un número válido.")
                 
+        except ValueError:
+            print("\nDebes ingresar un número válido.")
+            
+            #Subir evidencias    
     
     def subirEvidencias(self, usuario):
 
