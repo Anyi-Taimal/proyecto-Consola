@@ -395,7 +395,7 @@ class Acciones:
 
         print("\n========== SUBIR EVIDENCIAS ==========")
 
-        autoevaluaciones = registro.listarAutoevaluacionesTerminadas()
+        autoevaluaciones = registro.listarAutoevaluacionesParaSubirEvidencias()
 
         if not autoevaluaciones:
             print("\nNo hay autoevaluaciones disponibles.")
@@ -430,6 +430,35 @@ class Acciones:
 
         # Ciclo para seguir subiendo evidencias
         while True:
+            
+            print("\n¿Qué deseas hacer?")
+            print("1. Subir evidencias")
+            print("2. Finalizar carga de evidencias")
+            print("3. Dejar pendiente la carga")
+
+            opcion = input("\nSelecciona una opción: ")
+
+            if opcion == "2":
+                try:
+                    registro.finalizarCargaEvidencias(
+                        id_autoevaluacion
+                    )
+
+                    print("\n¡Carga de evidencias finalizada!")
+                    print("Los roles ya pueden comenzar a calificar.")
+                    return
+
+                except Exception as error:
+                    print(f"\nNo se pudo finalizar la carga: {error}")
+                    continue
+
+            elif opcion == "3":
+                print("\nLa carga de evidencias quedó pendiente.")
+                return
+
+            elif opcion != "1":
+                print("Opción no válida.")
+                continue
 
             # Seleccionar una condición
             condiciones = registro.listarCondiciones()
@@ -528,28 +557,12 @@ class Acciones:
                 print("\n¡Evidencias guardadas correctamente!")
                 print(f"Número de registro: {evidencia}")
 
-                print("\n¿Qué deseas hacer?")
-                print("1. Seguir subiendo evidencias")
-                print("2. Dejar pendiente la carga de evidencias")
-
-                opcion = input("\nSelecciona una opción: ")
-
-                if opcion == "1":
-                    continue
-
-                elif opcion == "2":
-                    print("\nLa carga de evidencias quedó pendiente.")
-                    return
-
-                else:
-                    print("\nOpción no válida. La carga quedó pendiente.")
-                    return
+                continue
 
             except Exception as error:
                 print("\nNo se pudieron guardar las evidencias.")
                 print(f"Error: {error}")
                 return
-
             
     def menuEvidencias(self, usuario):
         while True:
@@ -629,7 +642,7 @@ class Acciones:
 
         registro = modelo.Menu()
 
-        autoevaluaciones = registro.listarAutoevaluacionesTerminadas()
+        autoevaluaciones = registro.listarAutoevaluacionesParaCalificar()
 
         if not autoevaluaciones:
             print("No hay autoevaluaciones disponibles.")
@@ -651,23 +664,23 @@ class Acciones:
         id_autoevaluacion = seleccionada[0]
         id_rol = usuario[10]
 
-        evidencias = registro.listarEvidenciasParaCalificar(
+        items = registro.listarItemsParaCalificar(
             id_autoevaluacion,
             id_rol
         )
 
-        if not evidencias:
-            print("No hay evidencias asignadas a tu rol en esta autoevaluación.")
+        if not items:
+            print("No hay items asignadas a tu rol en esta autoevaluación.")
             return
 
         print("\n========== EVIDENCIAS PARA CALIFICAR ==========")
 
-        for indice, evidencia in enumerate(evidencias, start=1):
+        for indice, item in enumerate(items, start=1):
 
-            condicion = evidencia[1]
-            id_item = evidencia[2]
-            descripcion = evidencia[3]
-            documentos = evidencia[4:9]
+            condicion = item[1]
+            id_item = item[2]
+            descripcion = item[3]
+            documentos = item[4:9]
 
             print(f"\n{indice}. {condicion.upper()}")
             print(f"Ítem {id_item}: {descripcion}")
@@ -680,15 +693,15 @@ class Acciones:
             else:
                 print("  - Sin documentos")
 
-        opcion = input("\nSelecciona la evidencia que deseas calificar: ")
+        opcion = input("\nSelecciona el ítem que deseas calificar: ")
 
-        if not opcion.isdigit() or not 1 <= int(opcion) <= len(evidencias):
+        if not opcion.isdigit() or not 1 <= int(opcion) <= len(items):
             print("Opción no válida.")
             return
 
-        evidencia_seleccionada = evidencias[int(opcion) - 1]
+        item_seleccionado = items[int(opcion) - 1]
 
-        id_evidencia = evidencia_seleccionada[0]
+        id_asignacion = item_seleccionado[0]
 
         while True:
             try:
@@ -705,7 +718,7 @@ class Acciones:
         observaciones = input("Observaciones (opcional): ").strip()
 
         registro.guardarValoracionIndividual(
-            id_evidencia,
+            id_asignacion,
             usuario[0],
             calificacion,
             observaciones if observaciones else None

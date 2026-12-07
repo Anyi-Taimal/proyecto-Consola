@@ -242,7 +242,9 @@ class Menu:
 
         sql = """
             UPDATE autoevaluaciones_regi
-            SET estado = 'terminada'
+            SET
+                estado = 'terminada',
+                estadoProceso = 'Carga de evidencias'
             WHERE idAutoevaluacion = %s
         """
 
@@ -364,70 +366,147 @@ class Menu:
 
         return cursor.lastrowid
     
+    
     def guardarEvidencias(self, id_asignacion, id_usuario, documentos):
 
-        archivos = documentos + [None] * (5 - len(documentos))
+        try:
+            sql = """
+                SELECT
+                    idEvidencia,
+                    archivo1,
+                    archivo2,
+                    archivo3,
+                    archivo4,
+                    archivo5
+                FROM evidencias
+                WHERE idAsignacionUSU_FK = %s
+                ORDER BY idEvidencia
+                LIMIT 1
+            """
 
-        sql = """
-            INSERT INTO evidencias (
-                idAsignacionUSU_FK,
-                idAsegurameinto_FK,
-                archivo1,
-                archivo2,
-                archivo3,
-                archivo4,
-                archivo5
-            )
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
-        """
+            cursor.execute(sql, (id_asignacion,))
+            evidencia = cursor.fetchone()
 
-        valores = (
-            id_asignacion,
-            id_usuario,
-            archivos[0],
-            archivos[1],
-            archivos[2],
-            archivos[3],
-            archivos[4]
-        )
+            if evidencia:
 
-        cursor.execute(sql, valores)
-        database.commit()
+                id_evidencia = evidencia[0]
+                archivos = list(evidencia[1:])
 
-        return cursor.lastrowid
-    
-    def guardarValoracionIndividual(self, id_evidencia, id_usuario, calificacion, observaciones):
+                for documento in documentos:
 
-        sql = """
-            INSERT INTO valoracionindividual (
-                idEvidencia_FK,
-                idUsuario_FK,
+                    if documento is None:
+                        continue
+
+                    try:
+                        posicion = archivos.index(None)
+                    except ValueError:
+                        raise Exception("Esta asignación ya tiene cinco evidencias.")
+
+                    archivos[posicion] = documento
+
+                sql = """
+                    UPDATE evidencias
+                    SET
+                        idAsegurameinto_FK = %s,
+                        archivo1 = %s,
+                        archivo2 = %s,
+                        archivo3 = %s,
+                        archivo4 = %s,
+                        archivo5 = %s
+                    WHERE idEvidencia = %s
+                """
+
+                valores = (
+                    id_usuario,
+                    archivos[0],
+                    archivos[1],
+                    archivos[2],
+                    archivos[3],
+                    archivos[4],
+                    id_evidencia
+                )
+
+                cursor.execute(sql, valores)
+
+            else:
+
+                archivos = documentos + [None] * (5 - len(documentos))
+
+                if len(documentos) > 5:
+                    raise Exception("Solo se permiten cinco evidencias por asignación.")
+
+                sql = """
+                    INSERT INTO evidencias (
+                        idAsignacionUSU_FK,
+                        idAsegurameinto_FK,
+                        archivo1,
+                        archivo2,
+                        archivo3,
+                        archivo4,
+                        archivo5
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """
+
+                valores = (
+                    id_asignacion,
+                    id_usuario,
+                    archivos[0],
+                    archivos[1],
+                    archivos[2],
+                    archivos[3],
+                    archivos[4]
+                )
+
+                cursor.execute(sql, valores)
+                id_evidencia = cursor.lastrowid
+
+            database.commit()
+            return id_evidencia
+
+        except Exception:
+            database.rollback()
+            raise
+        
+        
+    def guardarValoracionIndividual(
+                self,
+                id_asignacion,
+                id_usuario,
+                calificacion,
+                observaciones
+            ):
+
+            sql = """
+                INSERT INTO valoracionindividual (
+                    idAsignacionUSU_FK,
+                    idUsuario_FK,
+                    calificacion,
+                    observaciones
+                )
+                VALUES (%s, %s, %s, %s)
+                ON DUPLICATE KEY UPDATE
+                    calificacion = VALUES(calificacion),
+                    observaciones = VALUES(observaciones)
+            """
+
+            valores = (
+                id_asignacion,
+                id_usuario,
                 calificacion,
                 observaciones
             )
-            VALUES (%s, %s, %s, %s)
-            ON DUPLICATE KEY UPDATE
-                calificacion = VALUES(calificacion),
-                observaciones = VALUES(observaciones)
-        """
 
-        valores = (
-            id_evidencia,
-            id_usuario,
-            calificacion,
-            observaciones
-        )
+            cursor.execute(sql, valores)
+            database.commit()
 
-        cursor.execute(sql, valores)
-        database.commit()
-
-        return cursor.rowcount
-    
-    def listarEvidenciasParaCalificar(self, id_autoevaluacion, id_rol):
+            return cursor.rowcount
+        
+    def listarItemsParaCalificar(self, id_autoevaluacion, id_rol):
 
         sql = """
             SELECT
-                e.idEvidencia,
+                a.idAsignacionUSU,
                 c.nombreCondicion,
                 i.idItems,
                 i.`descripción`,
@@ -462,6 +541,7 @@ class Menu:
         ))
 
         resultado = cursor.fetchall()
+
         return resultado
     
     def listarEvidencias(self, id_autoevaluacion):
@@ -491,3 +571,114 @@ class Menu:
         resultado = cursor.fetchall()
 
         return resultado
+    
+    def listarAutoevaluacionesParaCalificar(self):
+
+        sql = """
+            SELECT
+                a.idAutoevaluacion,
+                a.idOferta_FK,
+                t.nombreTecnologo,
+                a.numeroAutoevaluacion
+            FROM autoevaluaciones_regi AS a
+            INNER JOIN programas AS p
+                ON a.idOferta_FK = p.idOferta
+            INNER JOIN tecnologos AS t
+                ON p.codigoTec_FK = t.codigo
+            WHERE a.estado = 'terminada'
+            AND a.estadoProceso = 'Calificación'
+            ORDER BY t.nombreTecnologo
+        """
+
+        cursor.execute(sql)
+        resultado = cursor.fetchall()
+
+        return resultado
+    
+    def listarAutoevaluacionesParaSubirEvidencias(self):
+
+        sql = """
+            SELECT
+                a.idAutoevaluacion,
+                a.idOferta_FK,
+                t.nombreTecnologo,
+                a.numeroAutoevaluacion
+            FROM autoevaluaciones_regi AS a
+            INNER JOIN programas AS p
+                ON a.idOferta_FK = p.idOferta
+            INNER JOIN tecnologos AS t
+                ON p.codigoTec_FK = t.codigo
+            WHERE a.estado = 'terminada'
+            AND a.estadoProceso = 'Carga de evidencias'
+            ORDER BY t.nombreTecnologo
+        """
+
+        cursor.execute(sql)
+        resultado = cursor.fetchall()
+
+        return resultado
+
+    def verificarEvidenciasCompletas(self, id_autoevaluacion):
+
+        sql = """
+            SELECT COUNT(*)
+            FROM asignacionusu AS a
+            WHERE a.idAutoevaluacion_FK = %s
+            AND NOT EXISTS (
+                SELECT 1
+                FROM evidencias AS e
+                WHERE e.idAsignacionUSU_FK = a.idAsignacionUSU
+                AND (
+                    e.archivo1 IS NOT NULL
+                    OR e.archivo2 IS NOT NULL
+                    OR e.archivo3 IS NOT NULL
+                    OR e.archivo4 IS NOT NULL
+                    OR e.archivo5 IS NOT NULL
+                )
+            )
+        """
+
+        cursor.execute(sql, (id_autoevaluacion,))
+        resultado = cursor.fetchone()
+
+        return resultado[0] == 0
+    
+    
+    def finalizarCargaEvidencias(self, id_autoevaluacion):
+
+        # Verificar que estén asignados los 42 ítems
+        progreso = self.progresoAutoevaluacion(id_autoevaluacion)
+
+        total_items = progreso[0]
+        items_asignados = progreso[1]
+
+        if total_items != 42 or items_asignados != 42:
+            raise ValueError(
+                "No se puede cerrar la carga. Deben estar asignados los 42 ítems."
+            )
+
+        # Verificar que todos tengan al menos una evidencia
+        if not self.verificarEvidenciasCompletas(id_autoevaluacion):
+            raise ValueError(
+                "No se puede cerrar la carga. Hay ítems sin evidencias."
+            )
+
+        sql = """
+            UPDATE autoevaluaciones_regi
+            SET estadoProceso = 'Calificación'
+            WHERE idAutoevaluacion = %s
+            AND estado = 'terminada'
+            AND estadoProceso = 'Carga de evidencias'
+        """
+
+        cursor.execute(sql, (id_autoevaluacion,))
+
+        if cursor.rowcount != 1:
+            database.rollback()
+            raise ValueError(
+                "No se pudo cerrar la carga de evidencias."
+            )
+
+        database.commit()
+
+        return True
