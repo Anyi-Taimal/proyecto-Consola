@@ -154,16 +154,22 @@ class Acciones:
             login = usuario.identificar()
 
             if login is not None:
-                print("\nHas ingresado correctamente a ARC")
+                print("\nHas ingresado correctamente al sistema")
 
-                navegacion = menu.Menu()
-                navegacion.inicio(login)
+                if login[10] == 23:
+                    from menuAC_NA.menu import MenuAC_NA
+
+                    navegacion = MenuAC_NA()
+                    navegacion.inicio(login)
+
+                else:
+                    navegacion = menu.Menu()
+                    navegacion.inicio(login)
+
             else:
                 print("Correo o contraseña incorrectos")
-                
-                
         except Exception as e:
-            print("Error:", type(e).__name__, e) 
+            print("Error:", type(e).__name__, e)
             
     def proximasAcciones(self, usuario):
         print("""
