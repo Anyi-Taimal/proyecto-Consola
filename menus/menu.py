@@ -112,27 +112,22 @@ class Menu:
                     ESTADO
             ==============================
 
-            1. Pendientes por asignar roles
-            2. Listas para cargar evidencias
-            3. En proceso de calificación
-            4. Atrás
+            1. Listas para cargar evidencias
+            2. En proceso de calificación
+            3. Atrás
             """)
 
             opcion = input("Selecciona una opción: ")
 
             if opcion == "1":
-                pendientes = acciones.Acciones()
-                pendientes.mostrarPendientes(usuario)
-
-            elif opcion == "2":
                 evidencias = acciones.Acciones()
                 evidencias.mostrarTerminadas(usuario)
 
-            elif opcion == "3":
+            elif opcion == "2":
                 calificacion = acciones.Acciones()
                 calificacion.mostrarEnCalificacion(usuario)
 
-            elif opcion == "4":
+            elif opcion == "3":
                 print("Regresando a Autoevaluaciones...")
                 break
 

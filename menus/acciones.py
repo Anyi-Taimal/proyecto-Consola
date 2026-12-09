@@ -25,6 +25,7 @@ class Acciones:
             print(f"Fecha de finalización RC: {registro[2]}")
             print(f"Primera autoevaluación: {registro[3]}")
             print(f"Segunda actualización: {registro[4]}")
+            print(f"Fecha de renovación RC: {registro[5]}")
             print("------------------------------------")
             
     def mostrarPendientes(self, usuario):
@@ -317,6 +318,25 @@ class Acciones:
 
                     else:
                         print("Opción de rol no válida.")
+                        
+                    # Seleccionar el responsable de las evidencias
+                print("\nSelecciona el rol encargado de conseguir las evidencias:")
+
+                for indice, rol_id in enumerate(roles_seleccionados, start=1):
+
+                    nombre_rol = next(
+                        rol[1] for rol in roles if rol[0] == rol_id
+                    )
+
+                    print(f"{indice}. {nombre_rol}")
+
+                opcion = input("\nSelecciona una opción: ")
+
+                if not opcion.isdigit() or not 1 <= int(opcion) <= 4:
+                    print("Opción no válida.")
+                    continue
+
+                rol_evidencia = roles_seleccionados[int(opcion) - 1]
 
                 # Guardar la asignación cuando estén los cuatro roles
                 try:
@@ -326,7 +346,8 @@ class Acciones:
                         fecha_inicio,
                         fecha_fin,
                         item_seleccionado,
-                        roles_seleccionados
+                        roles_seleccionados,
+                        rol_evidencia
                     )
 
                     print("\n¡Asignación guardada correctamente!")

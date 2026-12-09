@@ -14,7 +14,8 @@ class Menu:
                 rc.fechaInicioRC,
                 rc.fechaFinRC,
                 rc.fechaActAutU,
-                rc.fechaActuAutD
+                rc.fechaActuAutD,
+                rc.fecha_Renovacion
             FROM registro_calificado AS rc
             INNER JOIN programas AS o
                 ON rc.id_RC = o.id_RC_FK
@@ -74,7 +75,7 @@ class Menu:
 
         return resultado
     
-    # Listar autoevaluaciones terminadas
+    # Listar autoevaluaciones terminadas (Terminadas la asignacion de roles)
     
     def listarAutoevaluacionesTerminadas(self):
 
@@ -99,7 +100,7 @@ class Menu:
 
         return resultado
     
-    
+    # Se listan las autoevaluaciones que están en proceso de calificación
     def listarAutoevaluacionesEnCalificacion(self):
 
         sql = """
@@ -358,9 +359,18 @@ class Menu:
         return cursor.lastrowid
     
             # Guardar una asignación dentro de una autoevaluación
-    def guardarAsignacion(self, id_autoevaluacion, oferta, fecha_inicio, fecha_fin, item, roles):
+    def guardarAsignacion(
+        self,
+        id_autoevaluacion,
+        oferta,
+        fecha_inicio,
+        fecha_fin,
+        item,
+        roles,
+        rol_evidencia
+    ):
 
-        sql = """   
+        sql = """
             INSERT INTO asignacionusu (
                 idAutoevaluacion_FK,
                 idOferta_FK,
@@ -370,21 +380,23 @@ class Menu:
                 idRol1_FK,
                 idRol2_FK,
                 idRol3_FK,
-                idRol4_FK
+                idRol4_FK,
+                idRol_Evidencia
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """
 
         valores = (
             id_autoevaluacion,
-            oferta,          
+            oferta,
             fecha_inicio,
             fecha_fin,
             item,
             roles[0],
             roles[1],
             roles[2],
-            roles[3]
+            roles[3],
+            rol_evidencia
         )
 
         cursor.execute(sql, valores)
@@ -392,7 +404,7 @@ class Menu:
 
         return cursor.lastrowid
     
-    
+    # Se guardan las evidencias de una asignación, si ya existen se actualizan, si no existen se crean.
     def guardarEvidencias(self, id_asignacion, id_usuario, documentos):
 
         try:
@@ -494,7 +506,7 @@ class Menu:
             database.rollback()
             raise
         
-        
+        # Se guarda la valoracion que da un solo usuario a su respectivo item.
     def guardarValoracionIndividual(
                 self,
                 id_asignacion,
@@ -527,7 +539,7 @@ class Menu:
             database.commit()
 
             return cursor.rowcount
-        
+    
     def listarItemsParaCalificar(self, id_autoevaluacion, id_rol):
 
         sql = """
